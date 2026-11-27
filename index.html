@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бункер</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бункер">
+<meta name="theme-color" content="#14161a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Один візуальний світ: нічний бункер під натрієвою лампою.
+   Сміливість лише в одному місці: смуга небезпеки й штамп вердикту. Решта — тихі досьє. */
+:root {
+  --bg: #111316;
+  --panel: #1a1d22;
+  --panel-2: #22262d;
+  --line: #2e333b;
+  --ink: #ebe6da;
+  --muted: #8f949b;
+  --amber: #f0a43a;
+  --amber-ink: #1b1305;
+  --ok: #7cc28a;
+  --warn: #e5c063;
+  --bad: #e0675c;
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(240,164,58,.10), transparent 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+.app {
+  max-width: 540px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 150px) max(16px, env(safe-area-inset-left));
+  display: grid; gap: 16px;
+}
+.hazard {
+  height: 8px; border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, #1a1a1a 10px 20px);
+  opacity: .85;
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { font: 900 22px/1 var(--font-display); letter-spacing: .06em; }
+.logo small { display: block; font: 500 11px/1.4 var(--font-mono); letter-spacing: .12em; color: var(--muted); margin-top: 4px; text-transform: uppercase; }
+.code-chip { font: 500 13px/1 var(--font-mono); border: 1px solid var(--line); padding: 8px 10px; border-radius: 6px; color: var(--muted); }
+.code-chip b { color: var(--amber); letter-spacing: .15em; }
+.steps { display: flex; gap: 4px; }
+.steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.steps span.done { background: var(--amber); opacity: .5; }
+.steps span.now { background: var(--amber); }
+.phase-label { font: 500 12px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font: 900 clamp(34px, 11vw, 52px)/1 var(--font-display); letter-spacing: .02em; }
+h2 { font: 700 20px/1.25 var(--font-display); }
+h3 { font: 600 16px/1.3 var(--font-body); }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.mono { font-family: var(--font-mono); }
+.stack { display: grid; gap: 12px; }
+.stack-sm { display: grid; gap: 8px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+.panel.amber { border-color: rgba(240,164,58,.45); }
+.kicker { font: 500 11px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+.btn {
+  appearance: none; border: 1px solid var(--line); background: var(--panel-2);
+  padding: 14px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; text-align: center;
+  transition: transform .08s ease, background .15s ease, border-color .15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible, .opt:focus-visible, .seg button:focus-visible, .tabs button:focus-visible, input:focus-visible, .pickcard:focus-visible, .reveal-opt:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.btn.primary { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+.btn.primary:disabled { background: var(--panel-2); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
+.btn.ghost { background: transparent; }
+.btn.block { width: 100%; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px max(16px, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.dock-inner { max-width: 540px; margin: 0 auto; display: grid; gap: 6px; }
+.dock .hint { text-align: center; font-size: 13px; color: var(--muted); }
+
+label.field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+input[type=text] { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 13px 14px; font-size: 17px; width: 100%; }
+input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family: var(--font-mono); text-align: center; font-size: 22px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 10px 16px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 -2px 0 var(--amber); }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Досьє кандидата */
+.dossier { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #4a5059; border-radius: 10px; padding: 14px 14px 12px; display: grid; gap: 10px; }
+.dossier.player { border-left-color: var(--amber); }
+.dossier.out { opacity: .55; }
+.dossier.me { border-color: rgba(240,164,58,.55); border-left-color: var(--amber); }
+.dossier .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dossier .who { font: 700 16px/1.2 var(--font-display); }
+.tagline { font: 500 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tagline.p { color: var(--amber); }
+.fields { display: grid; gap: 6px; }
+.f { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; font-size: 14px; }
+.f .k { font: 500 11px/1.6 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 1px; }
+.f .v { display: grid; gap: 4px; }
+.hidden-v { font-family: var(--font-mono); color: #555b64; letter-spacing: .05em; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font: 500 11px/1 var(--font-mono); padding: 4px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); white-space: nowrap; }
+.chip.pos { color: var(--ok); border-color: rgba(124,194,138,.35); }
+.chip.neg { color: var(--bad); border-color: rgba(224,103,92,.35); }
+.chip.warn { color: var(--warn); border-color: rgba(229,192,99,.35); }
+.f.just-revealed .v { animation: glow 1.4s ease; }
+@keyframes glow { from { color: var(--amber); } to { color: inherit; } }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px; gap: 4px; }
+.tabs button { border: 0; background: transparent; padding: 10px; border-radius: 7px; cursor: pointer; color: var(--muted); font-weight: 600; }
+.tabs button[aria-selected="true"] { background: var(--panel-2); color: var(--ink); }
+
+.reveal-opt { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--bg); text-align: left; width: 100%; }
+.reveal-opt[aria-pressed="true"] { border-color: var(--amber); background: rgba(240,164,58,.08); }
+.reveal-opt.done { opacity: .55; cursor: default; }
+.box { width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 4px; display: grid; place-items: center; font-size: 13px; color: var(--amber-ink); margin-top: 1px; }
+.reveal-opt[aria-pressed="true"] .box { background: var(--amber); border-color: var(--amber); }
+
+.need { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.need:last-child { border-bottom: 0; }
+.stars { font-family: var(--font-mono); color: var(--amber); letter-spacing: .1em; }
+.trait-line { display: grid; gap: 0; margin-top: 4px; }
+.trait-line .tl { font: 600 10px/1.3 var(--font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.bunker-card { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--line); }
+.bunker-card.blocked { border-color: rgba(229,192,99,.45); }
+.obstacle { margin-top: 6px; color: var(--warn); }
+
+.opt { display: grid; gap: 4px; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; width: 100%; }
+.opt[aria-pressed="true"] { border-color: var(--amber); background: rgba(240,164,58,.08); }
+.vote-line { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.vote-line:last-child { border-bottom: 0; }
+.notice { padding: 12px 14px; border-radius: 8px; background: rgba(229,192,99,.08); border: 1px solid rgba(229,192,99,.3); color: var(--warn); font-size: 14px; }
+.notice.err { background: rgba(224,103,92,.08); border-color: rgba(224,103,92,.35); color: var(--bad); }
+
+.pickcard { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left; width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; }
+.pickcard[aria-pressed="true"] { border-color: var(--amber); background: rgba(240,164,58,.07); }
+.pickcard .box { width: 24px; height: 24px; }
+.pickcard[aria-pressed="true"] .box { background: var(--amber); border-color: var(--amber); }
+
+/* Фінал */
+.verdict { position: relative; padding: 28px 16px 22px; text-align: center; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; display: grid; gap: 8px; }
+.verdict::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, #1a1a1a 10px 20px); }
+.stamp { justify-self: center; font: 900 clamp(26px, 8.5vw, 40px)/1.05 var(--font-display); text-transform: uppercase; padding: 10px 16px; border: 4px solid currentColor; border-radius: 6px; transform: rotate(-4deg); letter-spacing: .03em; animation: stamp .55s cubic-bezier(.2,1.6,.4,1) both; }
+.stamp.colony, .stamp.survived { color: var(--ok); }
+.stamp.barely { color: var(--warn); }
+.stamp.dead { color: var(--bad); }
+@keyframes stamp { from { transform: rotate(-4deg) scale(2.2); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.meter { display: flex; gap: 4px; justify-content: center; }
+.meter i { width: 18px; height: 8px; border-radius: 2px; background: var(--line); }
+.meter i.on { background: var(--amber); }
+.phase-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.threat { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px; display: grid; gap: 10px; }
+.threat .top-line { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.badge { font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px; border-radius: 4px; white-space: nowrap; }
+.badge.ok { background: rgba(124,194,138,.14); color: var(--ok); }
+.badge.partial { background: rgba(229,192,99,.14); color: var(--warn); }
+.badge.fail { background: rgba(224,103,92,.14); color: var(--bad); }
+.badge.info { background: var(--panel-2); color: var(--muted); }
+.calc { display: grid; gap: 4px; font-size: 13px; font-family: var(--font-mono); }
+.calc .l { display: flex; justify-content: space-between; gap: 12px; }
+.calc .l span:first-child { color: var(--muted); }
+.calc .sum { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; color: var(--ink); font-weight: 500; }
+.consequence { font-size: 14px; color: var(--bad); }
+.consequence.p { color: var(--warn); }
+.truth { display: grid; gap: 4px; font-size: 14px; }
+.truth .secret { color: var(--amber); }
+.fade-in { animation: fade .35s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.spin { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); animation: pulse 1.2s ease-in-out infinite; margin-right: 8px; vertical-align: middle; }
+@keyframes pulse { 50% { opacity: .25; } }
+.gate { text-align: center; padding: 36px 16px; }
+.ava { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; }
+.ava svg { width: 100%; height: 100%; display: block; }
+.ava.sm { width: 44px; height: 44px; border-radius: 8px; }
+.ava.lg { width: 84px; height: 84px; border-radius: 12px; }
+.ava.dead { filter: grayscale(1) brightness(.6); }
+.ident { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.ident .who-wrap { display: grid; gap: 4px; min-width: 0; }
+.fx-help { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.switch { appearance: none; width: 46px; height: 26px; border-radius: 13px; background: var(--line); position: relative; cursor: pointer; border: 0; flex: 0 0 auto; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: left .15s ease; }
+.switch[aria-checked="true"] { background: var(--amber); }
+.switch[aria-checked="true"]::after { left: 23px; background: var(--amber-ink); }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
+
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script src="engine.js"></script>
+<script src="portrait.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.BunkerEngine;
+  const $app = document.getElementById("app");
+  const $dock = document.getElementById("dock");
+  const $dockInner = document.getElementById("dockInner");
+
+  // ---------- Сховище браузера (може бути недоступне) ----------
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  // Зіграні сценарії пам'ятаються на цьому телефоні: нова партія бере той, якого ще не було
+  function nextScenario() {
+    let played = [];
+    try { played = JSON.parse(ls.get("bunker.played") || "[]"); } catch (e) {}
+    if (played.length >= E.SCENARIOS.length) played = [];
+    const id = E.pickScenario(played, randId(8));
+    played.push(id);
+    ls.set("bunker.played", JSON.stringify(played));
+    return id;
+  }
+  const randId = (n) => { const a = "ABCDEFGHJKMNPRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+  let myPid = ls.get("bunker.pid");
+  if (!myPid) { myPid = "u" + randId(10); ls.set("bunker.pid", myPid); }
+
+  // ---------- Стан ----------
+  const S = {
+    db: undefined,          // undefined = ще перевіряємо, null = немає
+    mode: null,             // "online" | "local"
+    screen: "home",
+    name: ls.get("bunker.name") || "",
+    gender: ls.get("bunker.gender") || "m",
+    code: null,
+    game: null,             // документ кімнати
+    pdocs: {},              // документи гравців
+    local: null,            // { game, players: [] } для режиму одного телефона
+    err: null,
+    loadingSlow: false,
+    writeDenied: false,
+    ui: { tab: "me", sel: [], pick: [], gateOpen: null, joinCode: "", lname0: "", lname1: "", lg0: "m", lg1: "f", lastPhase: null, flash: {} },
+  };
+  let unsubs = [];
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Онлайн (db) ----------
+  async function initDb() {
+    try {
+      const conn = window.BunkerNet ? await window.BunkerNet.connect() : null;
+      S.db = conn ? conn.db : null;
+      if (conn) { myPid = conn.uid; S.mock = !!conn.mock; }
+    } catch (e) { console.error(e); S.db = null; S.netErr = e.message; }
+    const last = ls.get("bunker.code");
+    if (S.db && last && !S.mode) { S.lastCode = last; }
+    render();
+    // оновили сторінку посеред партії — повертаємось у кімнату автоматично
+    if (S.db && last && !S.mode && S.name && !S.mock) joinRoom(last);
+  }
+
+  function stopSubs() { unsubs.forEach((u) => { try { u(); } catch (e) {} }); unsubs = []; }
+
+  function subscribe(code) {
+    stopSubs();
+    S.loadingSlow = false;
+    const timer = setTimeout(() => { S.loadingSlow = true; render(); }, 10000);
+    unsubs.push(S.db.doc("games/" + code).onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); S.loadingSlow = false; }
+      S.game = snap.exists ? snap.data() : null;
+      render();
+    }, (e) => { clearTimeout(timer); S.err = "Зв'язок з кімнатою втрачено (" + e.code + "). Оновіть сторінку."; render(); }));
+    unsubs.push(S.db.collection("games/" + code + "/players").onSnapshot((qs) => {
+      const m = {};
+      qs.docs.forEach((d) => { if (d.exists) m[d.id] = d.data(); });
+      S.pdocs = m;
+      render();
+    }, (e) => { S.err = "Зв'язок з гравцями втрачено (" + e.code + ")."; render(); }));
+  }
+
+  let writing = Promise.resolve();
+  function writeMine(patchActs, extra) {
+    // Один запис за раз у свій документ
+    writing = writing.then(async () => {
+      const ref = S.db.doc("games/" + S.code + "/players/" + myPid);
+      const cur = S.pdocs[myPid] || {};
+      const sameSeed = cur.seed === S.game.seed;
+      const acts = Object.assign({}, sameSeed ? cur.acts || {} : {}, patchActs || {});
+      const doc = Object.assign({ pid: myPid, name: S.name, joinedAt: cur.joinedAt || Date.now() }, extra || {}, { seed: S.game.seed, acts });
+      S.pdocs[myPid] = doc; render();
+      try { await ref.set(doc); }
+      catch (e) { handleWriteErr(e); }
+    });
+    return writing;
+  }
+  function handleWriteErr(e) {
+    if (e && (e.code === "invalid_argument" || e.code === "permission-denied")) { S.writeDenied = true; S.err = null; }
+    else S.err = "Не вдалося зберегти дію (" + (e && e.code) + "). Спробуйте ще раз.";
+    render();
+  }
+
+  async function createRoom() {
+    if (!saveIdentity()) return;
+    S.err = null;
+    const code = randId(4);
+    try {
+      await S.db.doc("games/" + code).set({ seed: randId(12), scenario: nextScenario(), createdAt: Date.now(), round: 1, mode: "versus4" });
+    } catch (e) { handleWriteErr(e); return; }
+    S.mode = "online"; S.code = code; ls.set("bunker.code", code);
+    S.game = { seed: null };
+    subscribe(code);
+    const g = await S.db.doc("games/" + code).get();
+    S.game = g.data();
+    await writeMine({}, { joinedAt: Date.now() });
+    render();
+  }
+  async function joinRoom(codeIn) {
+    if (!saveIdentity()) return;
+    const code = String(codeIn || "").trim().toUpperCase();
+    if (code.length !== 4) { S.err = "Код кімнати — 4 символи."; render(); return; }
+    S.err = null;
+    let g;
+    try { g = await S.db.doc("games/" + code).get(); } catch (e) { S.err = "Не вдалося перевірити кімнату (" + e.code + ")."; render(); return; }
+    if (!g.exists) { S.err = "Кімнату " + code + " не знайдено. Перевірте код."; render(); return; }
+    S.mode = "online"; S.code = code; S.game = g.data(); ls.set("bunker.code", code);
+    subscribe(code);
+    try {
+      const mine = await S.db.doc("games/" + code + "/players/" + myPid).get();
+      if (mine.exists) { S.pdocs[myPid] = mine.data(); }
+    } catch (e) {}
+    if (!S.pdocs[myPid]) await writeMine({}, { joinedAt: Date.now() });
+    render();
+  }
+  async function newRoundOnline() {
+    const seed = randId(12);
+    try { await S.db.doc("games/" + S.code).set({ seed, scenario: nextScenario(), createdAt: Date.now(), round: (S.game.round || 1) + 1, mode: "versus4" }); }
+    catch (e) { handleWriteErr(e); }
+  }
+  function leave() {
+    stopSubs();
+    S.mode = null; S.code = null; S.game = null; S.pdocs = {}; S.local = null; S.err = null; S.writeDenied = false;
+    ls.del("bunker.code");
+    resetUi();
+    render();
+  }
+  function saveIdentity() {
+    const n = (document.getElementById("myName") || {}).value;
+    if (n !== undefined) S.name = n.trim();
+    if (!S.name) { S.err = "Введіть своє ім'я."; render(); return false; }
+    ls.set("bunker.name", S.name);
+    return true;
+  }
+
+  // ---------- Режим одного телефона ----------
+  function startLocal() {
+    const n0 = (document.getElementById("lname0").value || "").trim();
+    const n1 = (document.getElementById("lname1").value || "").trim();
+    if (!n0 || !n1) { S.err = "Введіть обидва імені."; render(); return; }
+    S.err = null;
+    S.mode = "local";
+    S.local = {
+      game: { seed: randId(12), scenario: nextScenario(), round: 1 },
+      players: [
+        { pid: "L0", name: n0, joinedAt: 1, acts: {} },
+        { pid: "L1", name: n1, joinedAt: 2, acts: {} },
+      ],
+    };
+    resetUi();
+    render();
+  }
+
+  // ---------- Перебіг ----------
+  function currentView() {
+    if (S.mode === "local") return E.derive(S.local.game, S.local.players);
+    if (!S.game || !S.game.seed) return null;
+    const docs = Object.values(S.pdocs).map((p) => (p.seed === S.game.seed ? p : Object.assign({}, p, { acts: {} })));
+    return E.derive4(S.game, docs);
+  }
+  function myIndex(v) {
+    if (S.mode === "local") return -1;
+    return v.players.findIndex((p) => p.pid === myPid);
+  }
+  function act(key, value, playerIdx) {
+    if (S.mode === "local") {
+      const idxs = playerIdx === undefined ? [0, 1] : [playerIdx];
+      idxs.forEach((i) => { S.local.players[i].acts[key] = value; });
+      render();
+      return;
+    }
+    const p = {}; p[key] = value;
+    writeMine(p);
+  }
+  function resetUi() { S.ui.sel = []; S.ui.pick = []; S.ui.gateOpen = null; S.ui.tab = "me"; }
+
+  // ---------- Візуальні частини ----------
+  const PHASES_CO = ["intro", "r1", "x1", "r2", "x2", "r3", "x3", "final"];
+  const PHASES_VS = ["intro", "r1", "v1", "r2", "v2", "final"];
+  const PHASE_NAME = { lobby: "Збір", intro: "Брифінг", r1: "Раунд 1", x1: "Перше вигнання", r2: "Раунд 2", x2: "Друге вигнання", r3: "Раунд 3", x3: "Останнє вигнання", final: "Фінал",
+    v1: "Перше голосування", w1: "Переголосування", d1: "Жереб", v2: "Останнє голосування", w2: "Переголосування", d2: "Вирішує вигнаний" };
+  const isVote = (p) => /^[vwd]\d$/.test(p);
+  const isRound = (p) => /^r\d$/.test(p);
+  const isExpel = (p) => /^x\d$/.test(p);
+  const risy = (n) => (n === 1 ? "рису" : "риси");
+
+  function header(v) {
+    const ph = v ? v.phase : null;
+    const PHASES = v && v.versus ? PHASES_VS : PHASES_CO;
+    const idx = PHASES.indexOf(ph && isVote(ph) ? "v" + ph.slice(1) : ph);
+    const steps = PHASES.map((p, i) => `<span class="${i < idx ? "done" : i === idx ? "now" : ""}"></span>`).join("");
+    const chip = S.mode === "online" && S.code ? `<div class="code-chip">кімната <b>${esc(S.code)}</b></div>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "";
+    return `<div class="hazard" aria-hidden="true"></div>
+      <div class="top"><div class="logo">БУНКЕР<small>${S.mode === "online" ? "гра вчотирьох · кожен за себе" : "удвох на одному телефоні"} · ${E.CAPACITY} місця</small></div>${chip}</div>
+      ${ph && ph !== "lobby" ? `<div class="stack-sm"><div class="steps" aria-hidden="true">${steps}</div><div class="phase-label">${PHASE_NAME[ph]}</div></div>` : ""}`;
+  }
+
+  function chipsFor() { return ""; } // цифр у грі немає: розрахунок лише всередині
+
+  // вік прихований, доки не розкрито «Біологію»: портрет до того без ознак віку
+  function ava(c, size, dead, ageKnown) {
+    const seed = currentSeed();
+    const known = ageKnown || !S.ui.ageSeen || (S.ui.ageSeen[c.id] || []).includes("bio");
+    return `<span class="ava ${size || ""} ${dead ? "dead" : ""}">${window.BunkerPortrait ? window.BunkerPortrait.portrait(c, seed, { hideAge: !known }) : ""}</span>`;
+  }
+  function currentSeed() { return S.mode === "local" ? S.local.game.seed : (S.game && S.game.seed) || ""; }
+  function dossier(c, revealed, opts) {
+    opts = opts || {};
+    const keys = E.OPEN_KEYS.concat(E.HIDDEN_KEYS);
+    const show = (k) => opts.all || revealed.includes(k);
+    const flash = S.ui.flash[c.id] || [];
+    const rows = keys.map((k) => {
+      const vis = show(k);
+      let val = vis ? esc(E.traitText(c, k)) : `<span class="hidden-v">▒▒▒▒▒ приховано</span>`;
+      const chips = vis ? chipsFor(c, k) : "";
+      const hiddenMark = opts.all && !revealed.includes(k) ? ` <span class="muted small">· ще не розкрито</span>` : "";
+      return `<div class="f ${flash.includes(k) ? "just-revealed" : ""}"><div class="k">${E.KEY_LABEL[k]}</div><div class="v"><div>${val}${hiddenMark}</div>${chips}</div></div>`;
+    }).join("");
+    const out = opts.expelled;
+    const label = (out ? "за дверима · " : "") + (c.isPlayer ? (opts.me ? "це ви · " + esc(c.playerName) : "гравець · " + esc(c.playerName)) : "незнайомець");
+    return `<article class="dossier ${c.isPlayer ? "player" : ""} ${opts.me ? "me" : ""} ${out ? "out" : ""}">
+      <div class="ident">${ava(c, "", opts.dead || out, opts.all)}<div class="who-wrap"><div class="who">${esc(c.name)}</div><div class="tagline ${c.isPlayer ? "p" : ""}">${label}</div></div></div>
+      <div class="fields">${rows}</div></article>`;
+  }
+
+  function bunkerList(v) {
+    const cards = v.setup.bunker.map((id) => {
+      const b = E.byId(E.BUNKER_CARDS, id);
+      const oid = (v.setup.obstacles || {})[id];
+      const o = oid ? E.byId(E.OBSTACLES, oid) : null;
+      return `<div class="bunker-card ${o ? "blocked" : ""}"><b>${esc(b.t)}</b><span class="muted small">${esc(b.d)}</span>${o ? `<span class="obstacle small"><b>Ускладнення:</b> ${esc(o.t)}.</span>` : ""}</div>`;
+    }).join("");
+    const bt = v.setup.bunkerType ? E.byId(E.BUNKER_TYPES, v.setup.bunkerType) : null;
+    const head = bt ? `<div style="display:grid;gap:2px;margin-bottom:4px"><b style="font:700 16px/1.25 var(--font-display)">${esc(bt.t)}</b><span class="muted small">${esc(bt.d)}</span></div>` : "";
+    return `<section class="panel"><div class="kicker">Бункер · відсіки</div>${head}${cards}</section>`;
+  }
+  function bunkerFxChips(b) {
+    const ch = [];
+    for (const k in b.fx.bonus || {}) ch.push(`<span class="chip pos">${E.TAGS[k]} +${b.fx.bonus[k]}</span>`);
+    for (const k in b.fx.diff || {}) ch.push(`<span class="chip ${b.fx.diff[k] > 0 ? "neg" : "pos"}">загрози «${E.TAGS[k]}» ${b.fx.diff[k] > 0 ? "складніші" : "легші"}</span>`);
+    if (b.fx.stab) ch.push(`<span class="chip ${b.fx.stab > 0 ? "pos" : "neg"}">стійкість ${b.fx.stab > 0 ? "+" : "−"}${Math.abs(b.fx.stab)}</span>`);
+    return ch.length ? `<div class="chips" style="margin-top:6px">${ch.join("")}</div>` : "";
+  }
+
+  function scenarioPanel(v, compact) {
+    const sc = E.byId(E.SCENARIOS, v.setup.scenarioId);
+    const needs = E.scenarioNeeds(sc);
+    const imp = needs.filter((n) => n.stars > 0);
+    const useless = needs.filter((n) => n.stars === 0).map((n) => E.TAGS[n.tag]);
+    const W = { 3: "дуже важливо", 2: "важливо", 1: "може знадобитися" };
+    const needRows = imp.map((n) => `<div class="need"><span>${E.TAGS[n.tag]} <span class="muted small">— ${E.TAG_HINT[n.tag]}</span></span><span class="stars small">${W[n.stars]}</span></div>`).join("");
+    if (compact) {
+      return `<section class="panel amber"><div class="kicker">Катастрофа</div><h2>${esc(sc.t)}</h2><p class="muted small">У бункері: ${E.durText(sc.months)} · ${esc(sc.after)}</p></section>`;
+    }
+    return `<section class="panel amber fade-in">
+      <div class="kicker">Катастрофа</div>
+      <h2>${esc(sc.t)}</h2>
+      <p>${esc(sc.d)}</p>
+      <div class="row"><span class="chip">у бункері: ${E.durText(sc.months)}</span><span class="chip">місць: ${E.CAPACITY} з 5</span></div>
+      <div class="stack-sm"><div class="kicker">Світ після виходу</div><p class="small">${esc(sc.after)}</p></div>
+      <p class="small muted">Що чекає всередині й після виходу, ви не знаєте. Думайте, хто знадобиться в такому світі.</p>
+    </section>`;
+  }
+
+  function dock(html) {
+    if (!html) { $dock.hidden = true; $dockInner.innerHTML = ""; return; }
+    $dock.hidden = false; $dockInner.innerHTML = html;
+  }
+
+  // ---------- Екрани ----------
+  function renderHome() {
+    const dbState = S.db === undefined ? `<p class="small muted"><span class="spin"></span>Підключаюсь до кімнат…</p>`
+      : S.db === null ? `<div class="notice">Онлайн-кімнати поки не налаштовані${S.netErr ? " (" + esc(S.netErr) + ")" : ""}. Можна грати вдвох на одному телефоні.</div>` : "";
+    const online = S.db ? `
+      <section class="panel">
+        <div class="kicker">Гра вчотирьох · кожен зі свого телефона</div>
+        <label class="field" for="myName">Ваше ім'я (лише щоб інші бачили, хто є хто)<input type="text" id="myName" maxlength="20" autocomplete="nickname" value="${esc(S.name)}" placeholder="Наприклад, Сергій"></label>
+        <button class="btn primary block" id="create">Створити кімнату на чотирьох</button>
+        <div class="divider">або</div>
+        <div class="row" style="flex-wrap:nowrap"><input type="text" id="joinCode" class="code-input" maxlength="4" placeholder="КОД" aria-label="Код кімнати" value="${esc(S.ui.joinCode)}" autocomplete="off"><button class="btn" id="join" style="flex:0 0 auto">Увійти</button></div>
+        ${S.lastCode ? `<button class="btn ghost block" id="rejoin">Повернутися в кімнату ${esc(S.lastCode)}</button>` : ""}
+      </section>` : "";
+    $app.innerHTML = `${header(null)}
+      <section class="stack fade-in" style="padding:8px 0 4px">
+        <h1>Хто зайде<br>всередину?</h1>
+        <p class="muted">Катастрофа вже сталася. Біля дверей четверо, а місць лише два. Кожен грає за себе: переконайте інших, що вам місце всередині, — і що з вами бункер виживе.</p>
+      </section>
+      ${S.err ? `<div class="notice err">${esc(S.err)}</div>` : ""}
+      ${dbState}${online}
+      <section class="panel">
+        <div class="kicker">Удвох на одному телефоні</div>
+        <div class="stack-sm">
+          <label class="field" for="lname0">Перший гравець<input type="text" id="lname0" maxlength="20" value="${esc(S.ui.lname0 || S.name)}"></label>
+          <label class="field" for="lname1">Другий гравець<input type="text" id="lname1" maxlength="20" value="${esc(S.ui.lname1)}"></label>
+        </div>
+        <button class="btn block" id="local">Почати на одному телефоні</button>
+        <p class="small muted">Імена потрібні лише щоб гра знала, чия черга. Персонажів гра згенерує сама. Свої приховані риси кожен дивиться наодинці: гра попросить передати телефон.</p>
+      </section>
+      <section class="panel">
+        <div class="kicker">Як грати вчотирьох · 25 хвилин</div>
+        <ol class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+          <li>Кожен відкриває гру на своєму телефоні. Один створює кімнату, решта вводять код.</li>
+          <li>Персонажів генерує гра. Ваші приховані риси бачите лише ви.</li>
+          <li>Раунд: кожен розкриває 3 риси на вибір. Обговорюєте вголос — можна хитрувати.</li>
+          <li>Таємне голосування: кого не пускаємо. За себе голосувати не можна. Вигнаний більше не голосує.</li>
+          <li>Нічия — переголосування між рівними. Знову нічия — у першому раунді вирішує жереб, у другому — вигнаний.</li>
+          <li>Два раунди — двоє заходять. Фінал розповідає, що з ними сталося.</li>
+          <li><b>Перемога</b> — потрапити всередину й вижити, а бункер має закінчити «Вижили» або «Нова колонія». Зайшов, але бункер загинув — поразка.</li>
+        </ol>
+      </section>`;
+    dock(null);
+    const keepVals = () => {
+      const a = document.getElementById("lname0"); if (a) S.ui.lname0 = a.value;
+      const b = document.getElementById("lname1"); if (b) S.ui.lname1 = b.value;
+      const c = document.getElementById("myName"); if (c) S.name = c.value;
+      const d = document.getElementById("joinCode"); if (d) S.ui.joinCode = d.value;
+    };
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = () => { keepVals(); fn(); }; };
+    on("create", createRoom);
+    on("join", () => joinRoom(S.ui.joinCode));
+    on("rejoin", () => joinRoom(S.lastCode));
+    on("local", startLocal);
+  }
+
+  function renderLobby(v) {
+    const list = v ? v.players : [];
+    $app.innerHTML = `${header(v)}
+      <section class="panel amber gate fade-in">
+        <div class="kicker">Код кімнати</div>
+        <div style="font:900 56px/1 var(--font-display);letter-spacing:.18em;color:var(--amber)">${esc(S.code)}</div>
+        <p class="muted small">Решта гравців відкривають цю саму сторінку на своїх телефонах і вводять код.</p>
+      </section>
+      <section class="panel"><div class="kicker">У кімнаті</div>
+        ${list.map((p) => `<div class="vote-line"><span>${esc(p.name)}${p.pid === myPid ? " (ви)" : ""}</span><span class="muted small">у кімнаті</span></div>`).join("")}
+        <p class="small muted"><span class="spin"></span>У кімнаті ${list.length} з ${E.VS_PLAYERS}. Гра почнеться, щойно зберуться всі.</p>
+      </section>
+      ${S.loadingSlow ? `<div class="notice">Кімната поки не відповідає. Перевірте інтернет.</div>` : ""}`;
+    dock(`<button class="btn ghost block" id="leave">Вийти з кімнати</button>`);
+    document.getElementById("leave").onclick = leave;
+  }
+
+  function waitLine(v, key, test) {
+    return v.players.map((p, i) => {
+      if (v.versus && v.expelled.includes(v.setup.candidates[i].id) && key !== "intro") return "";
+      const a = (p.acts || {});
+      const ok = test(a);
+      return `<div class="vote-line"><span>${esc(p.name)}</span><span class="${ok ? "" : "muted"} small">${ok ? "готово ✓" : "думає…"}</span></div>`;
+    }).join("");
+  }
+
+  function renderIntro(v) {
+    const mi = myIndex(v);
+    const local = S.mode === "local";
+    const meDone = local ? false : !!(v.players[mi] && (v.players[mi].acts || {}).intro);
+    const roles = v.setup.candidates.filter((c) => c.isPlayer).map((c, i) => `<div class="ident">${ava(c, "lg")}<div class="who-wrap"><span class="tagline p">${esc(c.playerName)}${i === mi ? " (ви)" : ""} грає за</span><b style="font:700 18px/1.2 var(--font-display)">${esc(c.name)}</b><span class="small">${esc(E.traitText(c, "prof"))}</span></div></div>`).join("");
+    $app.innerHTML = `${header(v)}
+      <section class="panel fade-in"><div class="kicker">${v.versus ? "Хто за кого грає" : "Ваші персонажі · згенеровані грою"}</div>${roles}</section>
+
+      ${scenarioPanel(v)}
+      ${bunkerList(v)}
+      <section class="stack-sm"><div class="kicker">Біля дверей</div>
+        ${v.setup.candidates.map((c, i) => dossier(c, v.revealed[c.id], { me: i === mi })).join("")}
+      </section>
+      ${local ? "" : `<section class="panel"><div class="kicker">Готовність</div>${waitLine(v, "intro", (a) => a.intro)}</section>`}`;
+    dock(meDone ? `<div class="hint"><span class="spin"></span>Чекаємо на інших</div>`
+      : `<button class="btn primary block" id="go">Зрозуміло, до першого раунду</button>`);
+    const go = document.getElementById("go");
+    if (go) go.onclick = () => act("intro", true);
+  }
+
+  function revealPicker(c, revealed, N) {
+    const opts = E.HIDDEN_KEYS.map((k) => {
+      const done = revealed.includes(k);
+      const on = S.ui.sel.includes(k);
+      return `<button type="button" class="reveal-opt ${done ? "done" : ""}" data-k="${k}" aria-pressed="${on}" ${done ? "disabled" : ""}>
+        <span class="box">${on ? "✓" : ""}</span>
+        <span><span class="kicker">${E.KEY_LABEL[k]}${done ? " · уже розкрито" : ""}</span><br>${esc(E.traitText(c, k))}${chipsFor(c, k)}</span></button>`;
+    }).join("");
+    return `<section class="panel amber">
+      <div class="kicker">Оберіть ${N} ${risy(N)}, які покажете всім</div>
+      <p class="small muted">Решту можна приховати. Але у фіналі правда все одно вийде назовні — і порахується.</p>
+      <div class="stack-sm">${opts}</div></section>`;
+  }
+
+  function renderRound(v) {
+    const roundKey = v.phase; // r1 | r2 | r3
+    const N = v.reveals;
+    const local = S.mode === "local";
+    let mi = myIndex(v);
+    let gateHtml = "";
+    if (local) {
+      const nextIdx = v.players.findIndex((p, i) => !v.expelled.includes(v.setup.candidates[i].id) && !(Array.isArray((p.acts || {})[roundKey]) && p.acts[roundKey].length === N));
+      mi = nextIdx;
+      if (S.ui.gateOpen !== nextIdx) {
+        const pl = v.players[nextIdx];
+        $app.innerHTML = `${header(v)}<section class="panel amber gate fade-in"><div class="kicker">Хід гравця</div>
+          <h1 style="font-size:40px">${esc(pl.name)}</h1>
+          <p class="muted">Ви граєте за ${esc(v.setup.candidates[nextIdx].name)}. Передайте телефон — інший гравець не підглядає.</p></section>
+          ${tableHtml(v, -1)}`;
+        dock(`<button class="btn primary block" id="open">Я ${esc(pl.name)} — показати мої риси</button>`);
+        document.getElementById("open").onclick = () => { S.ui.gateOpen = nextIdx; S.ui.sel = []; S.ui.tab = "me"; render(); window.scrollTo(0, 0); };
+        return;
+      }
+    }
+    const me = v.setup.candidates[mi];
+    if (!local && v.expelled.includes(me.id)) {
+      $app.innerHTML = `${header(v)}${historyBanner(v)}<div class="notice">${v.versus ? "Вас вигнали: " + esc(me.name) + " лишається за дверима. Розкривати й голосувати ви більше не можете — але сперечатися вголос ніхто не забороняє. А якщо живі зайдуть у глухий кут, вирішальне слово буде за вами." : "Ваш персонаж " + esc(me.name) + " лишився за дверима. Розкривати більше нічого, але в наступному вигнанні ви голосуєте як і раніше."}</div>${tableHtml(v, mi)}`;
+      dock(`<div class="hint"><span class="spin"></span>Інший гравець розкриває риси</div>`);
+      return;
+    }
+    const myActs = (v.players[mi] && v.players[mi].acts) || {};
+    const submitted = !local && Array.isArray(myActs[roundKey]) && myActs[roundKey].length === N;
+    const tabs = `<div class="tabs" role="tablist">
+      <button role="tab" aria-selected="${S.ui.tab === "me"}" data-tab="me">Мій персонаж</button>
+      <button role="tab" aria-selected="${S.ui.tab === "table"}" data-tab="table">Стіл</button></div>`;
+    let body;
+    if (S.ui.tab === "me") {
+      body = (submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>` : revealPicker(me, v.revealed[me.id], N))
+        + `<div class="kicker">Ваше повне досьє (бачите лише ви)</div>` + dossier(me, v.revealed[me.id], { all: true, me: true });
+    } else {
+      body = tableHtml(v, mi);
+    }
+    $app.innerHTML = `${header(v)}${historyBanner(v)}${scenarioPanel(v, true)}${tabs}<div class="stack fade-in">${body}</div>
+      ${local ? "" : `<section class="panel"><div class="kicker">Хто вже розкрив</div>${waitLine(v, roundKey, (a) => Array.isArray(a[roundKey]) && a[roundKey].length === N)}</section>`}`;
+    $app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { S.ui.tab = b.dataset.tab; render(); });
+    $app.querySelectorAll(".reveal-opt[data-k]").forEach((b) => b.onclick = () => {
+      const k = b.dataset.k;
+      if (S.ui.sel.includes(k)) S.ui.sel = S.ui.sel.filter((x) => x !== k);
+      else if (S.ui.sel.length < N) S.ui.sel = S.ui.sel.concat(k);
+      else S.ui.sel = S.ui.sel.slice(1).concat(k);
+      render();
+    });
+    if (submitted) dock(`<div class="hint"><span class="spin"></span>Чекаємо на інших</div>`);
+    else {
+      const n = S.ui.sel.length;
+      dock(`<button class="btn primary block" id="reveal" ${n === N ? "" : "disabled"}>${n === N ? (N === 1 ? "Розкрити обрану рису" : "Розкрити обрані риси") : "Оберіть ще " + (N - n)}</button>`);
+      const btn = document.getElementById("reveal");
+      btn.onclick = () => {
+        if (S.ui.sel.length !== N) return;
+        const sel = S.ui.sel.slice();
+        S.ui.sel = []; S.ui.gateOpen = null; S.ui.tab = local ? "me" : "table";
+        act(roundKey, sel, local ? mi : undefined);
+        window.scrollTo(0, 0);
+      };
+    }
+  }
+
+  function tableHtml(v, mi) {
+    return `<section class="stack-sm">${bunkerList(v)}<div class="kicker">Кандидати · розкрите всім</div>
+      ${v.setup.candidates.map((c, i) => dossier(c, v.revealed[c.id], { me: i === mi, expelled: v.expelled.includes(c.id) })).join("")}</section>`;
+  }
+
+  function renderExpel(v) {
+    const key = v.phase; // x1 | x2 | x3
+    const local = S.mode === "local";
+    const mi = myIndex(v);
+    const mine = local ? S.ui.xSel : (v.players[mi] && (v.players[mi].acts || {})[key]);
+    const votes = v.votes || [];
+    const disagree = !local && votes[0] && votes[1] && votes[0] !== votes[1];
+    const nameOf = (id) => (v.setup.candidates.find((c) => c.id === id) || {}).name || "";
+    const left = v.setup.candidates.filter((c) => !v.expelled.includes(c.id));
+    const cards = left.map((c) => {
+      const i = v.setup.candidates.indexOf(c);
+      const on = mine === c.id;
+      return `<button type="button" class="pickcard" data-id="${c.id}" aria-pressed="${on}"><span class="box">${on ? "✕" : ""}</span><span>${dossierMini(c, v.revealed[c.id], i === mi)}</span></button>`;
+    }).join("");
+    const gone = v.expelled.map((id) => `<b>${esc(nameOf(id))}</b>`).join(", ");
+    $app.innerHTML = `${header(v)}
+      <section class="panel amber fade-in"><div class="kicker">${PHASE_NAME[key]}</div>
+        <h2>Кого не пускаємо?</h2>
+        <p class="small muted">Біля дверей ${left.length}, місць ${E.CAPACITY}. Вирішуєте разом, гра чекає на згоду обох. Можна вигнати й власного персонажа: голосувати ви будете далі.</p>
+        ${gone ? `<p class="small">Уже за дверима: ${gone}.</p>` : ""}</section>
+      ${scenarioPanel(v, true)}
+      ${bunkerList(v)}
+      <section class="stack-sm">${cards}</section>
+      ${disagree ? `<div class="notice">Ви обрали різних людей. Обговоріть і зійдіться на одному імені.</div>` : ""}
+      ${local ? `<p class="small muted">Обговоріть уголос і оберіть одного на двох.</p>` : `<section class="panel"><div class="kicker">Голоси</div>${v.players.map((p, i) => `<div class="vote-line"><span>${esc(p.name)}</span><span class="small ${votes[i] ? "" : "muted"}">${votes[i] ? "виганяє " + esc(nameOf(votes[i])) : "думає…"}</span></div>`).join("")}</section>`}`;
+    $app.querySelectorAll(".pickcard").forEach((b) => b.onclick = () => {
+      if (local) { S.ui.xSel = b.dataset.id; render(); }
+      else act(key, b.dataset.id);
+    });
+    if (local) {
+      dock(`<button class="btn primary block" id="xgo" ${mine ? "" : "disabled"}>${mine ? "Вигнати: " + esc(nameOf(mine)) : "Оберіть, кого вигнати"}</button>`);
+      document.getElementById("xgo").onclick = () => { if (S.ui.xSel) { act(key, S.ui.xSel); S.ui.xSel = null; S.ui.gateOpen = null; window.scrollTo(0, 0); } };
+    } else dock(mine ? `<div class="hint">${disagree ? "Потрібна згода обох" : "<span class=\"spin\"></span>Чекаємо на голос іншого гравця"}</div>` : `<div class="hint">Торкніться того, кого виганяєте</div>`);
+  }
+  // Що сталося в попередньому голосуванні: хто вилетів і хто за кого голосував
+  function historyBanner(v) {
+    if (!v.versus || !v.history || !v.history.length) return "";
+    const h = v.history[v.history.length - 1];
+    const C = (id) => v.setup.candidates.find((c) => c.id === id);
+    const pn = (i) => esc(v.players[i].name);
+    const out = C(h.out);
+    const lines = (votes) => Object.keys(votes).map((i) => `<div class="vote-line"><span>${pn(+i)}</span><span class="small">→ ${esc(C(votes[i]).playerName)}</span></div>`).join("");
+    const how = { vote: "", revote: " після переголосування", lot: " — нічию вирішив жереб", dead: " — нічию вирішив " + (h.decider != null ? pn(h.decider) : "вигнаний") };
+    return `<section class="panel amber fade-in"><div class="kicker">Раунд ${h.round} · підсумок</div>
+      <p><b>${esc(out.playerName)}</b> (${esc(out.name)}) ${out.gender === "f" ? "лишається" : "лишається"} за дверима${how[h.how]}.</p>
+      <details class="small"><summary class="muted">Хто як голосував</summary>${lines(h.votes)}${h.revotes ? `<div class="kicker" style="margin-top:8px">Переголосування</div>${lines(h.revotes)}` : ""}</details></section>`;
+  }
+
+  function renderVote(v) {
+    const key = v.phase; // v1 | w1 | d2 …
+    const mi = myIndex(v);
+    const me = v.setup.candidates[mi];
+    const C = (id) => v.setup.candidates.find((c) => c.id === id);
+    const amOut = v.expelled.includes(me.id);
+    const kind = key[0]; // v — голосування, w — переголосування, d — вирішує вигнаний
+    const mine = (v.players[mi].acts || {})[key];
+    const iVote = kind === "d" ? v.decider === mi : !amOut;
+    const options = v.allowed.filter((id) => id !== me.id || kind === "d");
+    const tiedNames = v.allowed.map((id) => `<b>${esc(C(id).playerName)}</b>`).join(", ");
+    const intro = kind === "v" ? `<h2>Кого не пускаємо?</h2><p class="small muted">Голосування таємне й одночасне: хто за кого — побачите, коли проголосують усі. За себе голосувати не можна.</p>`
+      : kind === "w" ? `<h2>Нічия — переголосування</h2><p class="small">Порівну голосів у: ${tiedNames}. Тепер обираємо лише між ними.</p>`
+      : `<h2>Глухий кут</h2><p class="small">Переголосування теж закінчилось нічиєю між ${tiedNames}. Вирішальне слово — за ${esc(v.players[v.decider].name)}, бо ${C(v.setup.candidates[v.decider].id).gender === "f" ? "вона" : "він"} уже за дверима.</p>`;
+    const cards = iVote ? options.map((id) => {
+      const c = C(id), i = v.setup.candidates.indexOf(c);
+      const on = mine === id;
+      return `<button type="button" class="pickcard" data-id="${id}" aria-pressed="${on}"><span class="box">${on ? "✕" : ""}</span><span>${dossierMini(c, v.revealed[id], i === mi)}</span></button>`;
+    }).join("") : "";
+    const voters = kind === "d" ? [v.decider] : v.voters;
+    const status = voters.map((i) => `<div class="vote-line"><span>${esc(v.players[i].name)}${i === mi ? " (ви)" : ""}</span><span class="small ${v.votes && v.votes[i] ? "" : "muted"}">${(kind === "d" ? false : v.votes && v.votes[i]) ? "голос віддано ✓" : "думає…"}</span></div>`).join("");
+    $app.innerHTML = `${header(v)}${kind === "v" ? historyBanner(v) : ""}
+      <section class="panel amber fade-in"><div class="kicker">${PHASE_NAME[key] || "Голосування"}</div>${intro}</section>
+      ${iVote ? `<section class="stack-sm">${cards}</section>` : `<div class="notice">${kind === "d" ? "Чекаємо на рішення " + esc(v.players[v.decider].name) + "." : "Ви за дверима й не голосуєте. Слухайте й сперечайтеся вголос."}</div>`}
+      <section class="panel"><div class="kicker">Голоси</div>${status}</section>
+      ${tableHtml(v, mi)}`;
+    $app.querySelectorAll(".pickcard").forEach((b) => b.onclick = () => { S.ui.vSel = b.dataset.id; act(key, b.dataset.id); });
+    dock(!iVote ? `<div class="hint"><span class="spin"></span>Чекаємо</div>`
+      : mine ? `<div class="hint"><span class="spin"></span>Ваш голос: ${esc(C(mine).playerName)}. Можна змінити, поки не проголосували всі.</div>`
+      : `<div class="hint">Торкніться того, кого не пускаєте</div>`);
+  }
+
+  function dossierMini(c, revealed, me) {
+    const items = E.OPEN_KEYS.concat(E.HIDDEN_KEYS).filter((k) => revealed.includes(k)).map((k) => {
+      let t = esc(E.traitText(c, k));
+      return k === "prof" ? `<div class="small"><b>${t}</b></div>` : `<div class="small trait-line"><span class="tl">${esc(E.KEY_LABEL[k])}</span>${t}</div>`;
+    }).join("");
+    return `<span class="ident" style="margin-bottom:6px">${ava(c, "sm")}<span class="who-wrap"><b style="font-family:var(--font-display);font-size:15px">${esc(c.name)}</b><span class="tagline ${c.isPlayer ? "p" : ""}">${c.isPlayer ? (me ? "це ви · " : "гравець · ") + esc(c.playerName) : "незнайомець"}</span></span></span>${items}`;
+  }
+
+  function renderFinal(v) {
+    const R = v.result, ST = v.story;
+    const sc = E.byId(E.SCENARIOS, v.setup.scenarioId);
+    const V = E.VERDICTS[R.verdict];
+    const C = (id) => v.setup.candidates.find((c) => c.id === id);
+    const gw = (c, m, f) => (c && c.gender === "f" ? f : m);
+    const inside = v.chosen.map(C);
+    const isDead = (c) => !R.survivors.includes(c.id) || R.verdict === "dead";
+
+    const truth = inside.map((c) => {
+      const hidden = E.HIDDEN_KEYS.filter((k) => !v.revealed[c.id].includes(k));
+      const lines = hidden.map((k) => `<div class="${k === "secret" ? "secret" : ""}"><span class="kicker">${E.KEY_LABEL[k]}</span> ${esc(E.traitText(c, k))}</div>`).join("");
+      return `<div class="panel" style="gap:8px"><div class="ident">${ava(c, "sm", isDead(c))}<b>${esc(c.name)} — ${esc(E.traitText(c, "prof"))}</b></div>${lines || `<span class="small muted">${gw(c, "Нічого не приховував.", "Нічого не приховувала.")}</span>`}</div>`;
+    }).join("");
+
+    const badge = { ok: "Обійшлося", partial: "Насилу", fail: "Біда", info: "Побут" };
+    const chapter = (ch) => `<article class="threat">
+        <div class="top-line"><div><div class="kicker">${esc(ch.when)}</div><h3>${esc(ch.title)}</h3></div><span class="badge ${ch.outcome}">${badge[ch.outcome]}</span></div>
+        <p class="small" style="line-height:1.6">${ch.lines.map(esc).join(" ")}</p>
+        ${ch.state ? `<p class="consequence ${ch.outcome === "partial" ? "p" : ""}">${esc(ch.state)}</p>` : ""}
+      </article>`;
+    const helped = ST.helped.map((h) => {
+      const c = C(h.id);
+      return `<div class="ident" style="align-items:flex-start">${ava(c, "sm", isDead(c))}<div class="who-wrap"><b>${esc(c.name)}</b><span class="small ${h.deeds.length ? "" : "muted"}">${h.deeds.length ? h.deeds.map(esc).join(" · ") : gw(c, "Нічим особливо не допоміг.", "Нічим особливо не допомогла.")}</span></div></div>`;
+    }).join("");
+    // Гра вчотирьох: особистий результат кожного
+    let personal = "";
+    if (v.versus) {
+      const mi = myIndex(v);
+      const res = (i) => {
+        const o = v.outcome[i], c = v.setup.candidates[i];
+        if (o.win) return { t: "перемога", cls: "pos", my: "Перемога! Ви всередині й вижили." };
+        if (o.inside && !o.lived) return { t: gw(c, "зайшов, але загинув", "зайшла, але загинула"), cls: "neg", my: "Ви потрапили всередину, але не вижили. Поразка." };
+        if (o.inside) return { t: "вижив, але бункер ледве тримався", cls: "neg", my: "Ви вижили, але бункер ледве тримався — для перемоги цього замало." };
+        if (o.honor) return { t: "за дверима · почесна згадка", cls: "", my: "Вас вигнали, хоча ви були в найкращій парі: з вами бункер вижив би краще. Почесна згадка." };
+        return { t: "за дверима", cls: "neg", my: "Вас вигнали. Поразка." };
+      };
+      const mine = mi >= 0 ? res(mi) : null;
+      personal = `${mine ? `<section class="panel ${v.outcome[mi].win ? "amber" : ""} fade-in" style="text-align:center"><div class="kicker">Ваш результат</div><h2 style="margin:4px 0">${esc(mine.my)}</h2></section>` : ""}
+        <section class="panel"><div class="kicker">Результати</div>${v.players.map((p, i) => `<div class="vote-line"><span>${esc(p.name)}${i === mi ? " (ви)" : ""} <span class="muted">· ${esc(v.setup.candidates[i].name)}</span></span><span class="small">${esc(res(i).t)}</span></div>`).join("")}</section>`;
+    }
+    const persons = v.players.map((p, i) => {
+      const c = v.setup.candidates[i];
+      const inn = v.chosen.includes(c.id);
+      const left = R.steps.some((s) => s.death === c.id && s.deathWhy === "conflict");
+      const t = !inn ? gw(c, "лишився за дверима", "лишилася за дверима") : !isDead(c) ? gw(c, "вижив", "вижила") : left ? gw(c, "пішов з бункера", "пішла з бункера") : gw(c, "загинув", "загинула");
+      return `<div class="vote-line"><span>${esc(p.name)} <span class="muted">· ${esc(c.name)}</span></span><span class="small">${t}</span></div>`;
+    }).join("");
+    $app.innerHTML = `${header(v)}
+      ${v.versus ? historyBanner(v) : ""}
+      <section class="verdict"><div class="kicker">${esc(sc.t)} · ${E.durText(sc.months)}</div>
+        <div class="stamp ${R.verdict}">${esc(V.t)}</div>
+        <p style="max-width:40ch;justify-self:center;line-height:1.55">${esc(ST.summary)}</p>
+      </section>
+      ${v.versus ? personal : `<section class="panel"><div class="kicker">Ваші долі</div>${persons}</section>`}
+      <section class="stack-sm"><div class="kicker">Двері зачинились · правда виходить назовні</div>${truth}</section>
+      <section class="stack-sm">
+        <div class="phase-head"><h2>У бункері</h2><span class="small muted">${E.durText(sc.months)}</span></div>
+        ${ST.chapters.map(chapter).join("")}
+        ${R.collapsed ? `<div class="notice err">Бункер не протримався до кінця. На цьому історія обривається.</div>` : ""}
+      </section>
+      ${ST.epilogue ? `<section class="panel amber"><div class="kicker">Вихід на поверхню</div>${ST.epilogue.lines.map((l, i) => `<p class="${i === ST.epilogue.lines.length - 1 ? "" : "small"}" style="line-height:1.6">${esc(l)}</p>`).join("")}</section>` : ""}
+      <section class="panel ${ST.choice.right ? "" : "amber"}"><div class="kicker">Чи правильно ви обрали</div><p style="line-height:1.6">${esc(ST.choice.text)}</p></section>
+      <section class="panel"><div class="kicker">Чиї навички знадобились</div><div class="stack">${helped}</div></section>
+      <section class="panel"><div class="kicker">Хто лишився за дверима</div>
+        ${v.expelled.map((id) => dossier(C(id), v.revealed[id], { all: true, expelled: true })).join("")}</section>`;
+    dock(`<button class="btn primary block" id="again">Нова партія</button>${S.mode === "online" ? "" : `<button class="btn ghost block" id="home">На головну</button>`}`);
+    document.getElementById("again").onclick = () => {
+      resetUi();
+      if (S.mode === "local") {
+        S.local.game = { seed: randId(12), scenario: nextScenario(), round: (S.local.game.round || 1) + 1 };
+        S.local.players.forEach((p) => (p.acts = {}));
+        render(); window.scrollTo(0, 0);
+      } else newRoundOnline();
+    };
+    const hb = document.getElementById("home"); if (hb) hb.onclick = leave;
+  }
+
+  function renderSpectator(v) {
+    $app.innerHTML = `${header(v)}<div class="notice">У цій кімнаті вже ${E.VS_PLAYERS} гравці. Ви дивитесь як глядач.</div>${tableHtml(v, -1)}`;
+    dock(`<button class="btn ghost block" id="leave">Вийти</button>`);
+    document.getElementById("leave").onclick = leave;
+  }
+
+  // ---------- Головний цикл ----------
+  let lastKey = null;
+  function render() {
+    try {
+      if (!S.mode) return renderHome();
+      const v = currentView();
+      if (S.mode === "online" && S.writeDenied) {
+        $app.innerHTML = `${header(v)}<div class="notice err">Не вдалося записати хід: база не дає доступу. Перевірте інтернет і оновіть сторінку.</div>`;
+        dock(`<button class="btn block" id="leave">Назад</button>`);
+        document.getElementById("leave").onclick = leave;
+        return;
+      }
+      if (!v || v.phase === "lobby") return renderLobby(v);
+      if (S.mode === "online" && myIndex(v) < 0) return renderSpectator(v);
+      // підсвітити щойно розкриті риси
+      const key = v.phase + ":" + (S.mode === "online" ? S.game.seed : S.local.game.seed);
+      if (key !== lastKey) {
+        if (lastKey && lastKey.split(":")[1] !== key.split(":")[1]) resetUi();
+        if (lastKey) {
+          S.ui.flash = {};
+          for (const id in v.revealed) S.ui.flash[id] = v.revealed[id].filter((k) => !(S.ui.prevRevealed && S.ui.prevRevealed[id] || []).includes(k));
+        }
+        S.ui.prevRevealed = JSON.parse(JSON.stringify(v.revealed));
+        if (lastKey && lastKey.split(":")[0] !== v.phase) { if (isRound(v.phase)) S.ui.tab = "me"; window.scrollTo(0, 0); }
+        lastKey = key;
+      }
+      if (S.err) $app.dataset.err = S.err;
+      S.ui.ageSeen = v.phase === "final" ? null : v.revealed;
+      if (v.phase === "intro") renderIntro(v);
+      else if (isRound(v.phase)) renderRound(v);
+      else if (isExpel(v.phase)) renderExpel(v);
+      else if (isVote(v.phase)) renderVote(v);
+      else if (v.phase === "final") renderFinal(v);
+      if (S.err) $app.insertAdjacentHTML("afterbegin", `<div class="notice err">${esc(S.err)}</div>`);
+    } catch (e) {
+      console.error(e);
+      $app.innerHTML = `<div class="notice err">Щось зламалось: ${esc(e.message)}</div>`;
+    }
+  }
+
+  // Зберегти партію при оновленні сторінки
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ mode: S.mode, code: S.code, local: S.local }));
+  function start(data) {
+    if (data && data.mode === "local" && data.local) { S.mode = "local"; S.local = data.local; }
+    render();
+    if (data && data.mode === "online" && data.code) {
+      const wait = setInterval(() => { if (S.db !== undefined) { clearInterval(wait); if (S.db) joinRoom(data.code); } }, 200);
+    }
+  }
+  initDb();
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
