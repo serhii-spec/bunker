@@ -800,20 +800,22 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       return `<div class="ident" style="align-items:flex-start">${ava(c, "sm", isDead(c))}<div class="who-wrap"><b>${esc(c.name)}</b><span class="small ${h.deeds.length ? "" : "muted"}">${h.deeds.length ? h.deeds.map(esc).join(" · ") : gw(c, "Нічим особливо не допоміг.", "Нічим особливо не допомогла.")}</span></div></div>`;
     }).join("");
     // Гра вчотирьох: особистий результат кожного
-    let personal = "";
+    let personal = "", personalTop = "";
     if (v.versus) {
       const mi = myIndex(v);
       const res = (i) => {
         const o = v.outcome[i], c = v.setup.candidates[i];
-        if (o.win) return { t: "перемога", cls: "pos", my: "Перемога! Ви всередині й вижили." };
-        if (o.inside && !o.lived) return { t: gw(c, "зайшов, але загинув", "зайшла, але загинула"), cls: "neg", my: "Ви потрапили всередину, але не вижили. Поразка." };
-        if (o.inside) return { t: "вижив, але бункер ледве тримався", cls: "neg", my: "Ви вижили, але бункер ледве тримався — для перемоги цього замало." };
-        if (o.honor) return { t: "за дверима · почесна згадка", cls: "", my: "Вас вигнали, хоча ви були в найкращій парі: з вами бункер вижив би краще. Почесна згадка." };
-        return { t: "за дверима", cls: "neg", my: "Вас вигнали. Поразка." };
+        if (o.win) return { t: "перемога", st: "Перемога", cls: "survived", my: "Ви всередині й вижили." };
+        if (o.inside && !o.lived) return { t: gw(c, "зайшов, але загинув", "зайшла, але загинула"), st: "Поразка", cls: "dead", my: "Ви потрапили всередину, але не вижили." };
+        if (o.inside) return { t: gw(c, "вижив, але бункер ледве тримався", "вижила, але бункер ледве тримався"), st: "Поразка", cls: "barely", my: "Ви вижили, але бункер ледве тримався — для перемоги цього замало." };
+        if (o.honor) return { t: "за дверима · почесна згадка", st: "За дверима", cls: "barely", my: "Двері зачинились перед вами, і ви лишились надворі напризволяще. Але почесна згадка: з вами бункер вижив би краще." };
+        return { t: "за дверима", st: "За дверима", cls: "dead", my: "Двері зачинились перед вами, і ви лишились надворі напризволяще. Що з вами сталося далі, не знає ніхто." };
       };
       const mine = mi >= 0 ? res(mi) : null;
-      personal = `${mine ? `<section class="panel ${v.outcome[mi].win ? "amber" : ""} fade-in" style="text-align:center"><div class="kicker">Ваш результат</div><h2 style="margin:4px 0">${esc(mine.my)}</h2></section>` : ""}
-        <section class="panel"><div class="kicker">Результати</div>${v.players.map((p, i) => `<div class="vote-line"><span>${esc(p.name)}${i === mi ? " (ви)" : ""} <span class="muted">· ${esc(v.setup.candidates[i].name)}</span></span><span class="small">${esc(res(i).t)}</span></div>`).join("")}</section>`;
+      personalTop = mine ? `<section class="verdict fade-in"><div class="kicker">Ваш результат · ${esc(v.setup.candidates[mi].name)}</div>
+        <div class="stamp ${mine.cls}">${esc(mine.st)}</div>
+        <p style="max-width:40ch;justify-self:center;line-height:1.55">${esc(mine.my)}</p></section>` : "";
+      personal = `<section class="panel"><div class="kicker">Результати</div>${v.players.map((p, i) => `<div class="vote-line"><span>${esc(p.name)}${i === mi ? " (ви)" : ""} <span class="muted">· ${esc(v.setup.candidates[i].name)}</span></span><span class="small">${esc(res(i).t)}</span></div>`).join("")}</section>`;
     }
     const persons = v.players.map((p, i) => {
       const c = v.setup.candidates[i];
@@ -823,8 +825,9 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       return `<div class="vote-line"><span>${esc(p.name)} <span class="muted">· ${esc(c.name)}</span></span><span class="small">${t}</span></div>`;
     }).join("");
     $app.innerHTML = `${header(v)}
+      ${personalTop}
       ${v.versus ? historyBanner(v) : ""}
-      <section class="verdict"><div class="kicker">${esc(sc.t)} · ${E.durText(sc.months)}</div>
+      <section class="verdict"><div class="kicker">${v.versus ? "Доля бункера · " : ""}${esc(sc.t)} · ${E.durText(sc.months)}</div>
         <div class="stamp ${R.verdict}">${esc(V.t)}</div>
         <p style="max-width:40ch;justify-self:center;line-height:1.55">${esc(ST.summary)}</p>
       </section>
