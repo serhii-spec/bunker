@@ -319,7 +319,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
       const sameSeed = cur.seed === S.game.seed;
       const stamp = {}; for (const k in patchActs || {}) stamp[k + "@"] = Date.now();
       const acts = Object.assign({}, sameSeed ? cur.acts || {} : {}, patchActs || {}, stamp);
-      const doc = Object.assign({ pid: myPid, name: S.name, joinedAt: cur.joinedAt || Date.now() }, extra || {}, { seed: S.game.seed, acts });
+      const doc = Object.assign({ pid: myPid, name: S.name, joinedAt: cur.joinedAt || Date.now() }, extra || {}, { seed: S.game.seed, acts, ver: APP_VER });
       S.pdocs[myPid] = doc; render();
       try { await ref.set(doc); }
       catch (e) { handleWriteErr(e); }
@@ -332,12 +332,15 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     render();
   }
 
+  // Версія сторінки: у кого стара — гра попросить оновити (інакше телефони рахують по-різному)
+  const APP_VER = "2026-11-28b";
+  const outdated = (ver) => !ver || ver < APP_VER;
   async function createRoom() {
     if (!saveIdentity()) return;
     S.err = null;
     const code = randId(4);
     try {
-      await S.db.doc("games/" + code).set({ seed: randId(12), scenario: nextScenario(), createdAt: Date.now(), round: 1, mode: "versus4" });
+      await S.db.doc("games/" + code).set({ seed: randId(12), scenario: nextScenario(), createdAt: Date.now(), round: 1, mode: "versus4", ver: APP_VER });
     } catch (e) { handleWriteErr(e); return; }
     S.mode = "online"; S.code = code; ls.set("bunker.code", code);
     S.game = { seed: null };
@@ -366,9 +369,13 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
   async function newRoundOnline() {
     const seed = randId(12);
-    try { await S.db.doc("games/" + S.code).set({ seed, scenario: nextScenario(), createdAt: Date.now(), round: (S.game.round || 1) + 1, mode: "versus4" }); }
+    try { await S.db.doc("games/" + S.code).set({ seed, scenario: nextScenario(), createdAt: Date.now(), round: (S.game.round || 1) + 1, mode: "versus4", ver: APP_VER }); }
     catch (e) { handleWriteErr(e); }
   }
+  // телефон прокинувся (повернулись у Safari) — перепідключаємось до кімнати, щоб не застрягнути на старому стані
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && S.mode === "online" && S.code && S.db && !S.mock) subscribe(S.code);
+  });
   function leave() {
     stopSubs();
     S.mode = null; S.code = null; S.game = null; S.pdocs = {}; S.local = null; S.err = null; S.writeDenied = false;
@@ -441,7 +448,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     const idx = PHASES.indexOf(ph && isVote(ph) ? "v" + ph.slice(1) : ph);
     const steps = PHASES.map((p, i) => `<span class="${i < idx ? "done" : i === idx ? "now" : ""}"></span>`).join("");
     const canCard = v && v.versus && v.setup && ph !== "lobby" && myIndex(v) >= 0;
-    const chip = (canCard ? `<button type="button" class="mycard-btn" id="mycard">Моя картка</button> ` : "") + (S.mode === "online" && S.code ? `<div class="code-chip">кімната <b>${esc(S.code)}</b></div>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "");
+    const chip = (canCard ? `<button type="button" class="mycard-btn" id="mycard">Моя картка</button> ` : "") + (S.mode === "online" && S.code ? `<button type="button" class="code-chip" id="roommenu" style="cursor:pointer">кімната <b>${esc(S.code)}</b></button>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "");
     return `<div class="hazard" aria-hidden="true"></div>
       <div class="top" style="gap:8px"><div class="logo">БУНКЕР<small>${S.mode === "online" ? "гра вчотирьох · кожен за себе" : "удвох на одному телефоні"} · ${E.CAPACITY} місця</small></div><div style="display:flex;gap:6px;align-items:center">${chip}</div></div>
       ${ph && ph !== "lobby" ? `<div class="stack-sm"><div class="steps" aria-hidden="true">${steps}</div><div class="phase-label">${PHASE_NAME[ph]}</div></div>` : ""}`;
@@ -601,7 +608,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
       if (v.versus && v.expelled.includes(v.setup.candidates[i].id) && key !== "intro") return "";
       const a = (p.acts || {});
       const ok = test(a);
-      return `<div class="vote-line"><span>${esc(p.name)}</span><span class="${ok ? "" : "muted"} small">${ok ? "готово ✓" : "думає…"}</span></div>`;
+      return `<div class="vote-line"><span>${esc(p.name)}</span><span class="${ok ? "" : "muted"} small">${ok ? "готово ✓" : outdated(p.ver) && p.seed ? "стара версія — хай оновить сторінку" : "думає…"}</span></div>`;
     }).join("");
   }
 
@@ -957,6 +964,22 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
       else if (v.phase === "final") renderFinal(v);
       if (S.err) $app.insertAdjacentHTML("afterbegin", `<div class="notice err">${esc(S.err)}</div>`);
       // «Моя картка»: повна картка поверх будь-якого екрана
+      const rm = document.getElementById("roommenu");
+      if (rm) rm.onclick = () => { S.ui.menu = true; render(); };
+      if (S.ui.menu) {
+        $app.insertAdjacentHTML("beforeend", `<div class="sheet" id="msheet"><div class="sheet-in"><h2 style="margin:0">Кімната ${esc(S.code)}</h2>
+          <p class="small muted" style="margin:0">Якщо в когось гра «зависла» — хай оновить сторінку: ходи збережені.</p>
+          <button class="btn primary block" id="mreload">Оновити сторінку</button>
+          <button class="btn ghost block" id="mleave">Вийти з кімнати</button>
+          <button class="btn ghost block" id="mclose">Закрити</button></div></div>`);
+        document.getElementById("mreload").onclick = () => location.reload();
+        document.getElementById("mleave").onclick = () => { S.ui.menu = false; leave(); };
+        document.getElementById("mclose").onclick = () => { S.ui.menu = false; render(); };
+        return;
+      }
+      if (S.mode === "online" && S.game && S.game.ver && S.game.ver > APP_VER) {
+        $app.insertAdjacentHTML("afterbegin", `<div class="notice err">У вас стара версія гри. <button class="btn primary block" style="margin-top:8px" onclick="location.reload()">Оновити сторінку</button></div>`);
+      }
       const mc = document.getElementById("mycard");
       if (mc) mc.onclick = () => { S.ui.cardOpen = true; render(); };
       if (S.ui.cardOpen && v.versus && myIndex(v) >= 0) {
