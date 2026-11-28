@@ -2119,7 +2119,13 @@
       }
       const burden = s.mods.filter((m) => m.kind === "burden").map((m) => C(m.who));
       const confl = lone ? [] : s.mods.filter((m) => m.kind === "conflict" && !top.some((x) => x.id === m.who)).map((m) => C(m.who));
-      if (burden.length) lines.push(joinNames(burden.map((c) => c.name)) + (burden.length > 1 ? " самі потребували" : gv(burden[0], " сам потребував", " сама потребувала")) + " догляду, і це забирало сили.");
+      if (burden.length) {
+        // кілька варіантів, щоб одна й та сама фраза не стояла в кожному фіналі
+        if (burden.length > 1) {
+          const ns = joinNames(burden.map((c) => c.name));
+          lines.push(pick(r, [ns + " самі потребували догляду, і це забирало сили.", ns + " самі ледве трималися: їм теж потрібна була допомога.", "Частину сил з'їдав догляд: " + ns + " самі були слабкі.", "Про " + ns + " теж треба було дбати, а рук і так бракувало."]));
+        } else lines.push(gx(pick(r, ["{n} {сам потребував|сама потребувала} догляду, і це забирало сили.", "{n} і {сам ледве тримався|сама ледве трималася}: {йому|їй} теж потрібна була допомога.", "Частину сил з'їдав догляд: {n} {сам був слабким|сама була слабкою}.", "Хвороба брала своє: {n} більше {потребував|потребувала} допомоги, ніж {міг|могла} дати."]), burden[0]));
+      }
       if (confl.length) lines.push(joinNames(confl.map((c) => c.name)) + (confl.length > 1 ? " лише підливали" : gv(confl[0], " лише підливав", " лише підливала")) + " масла у вогонь.");
       // хто що зробив — кожен своїм шляхом
       // групуємо тих, хто йшов одним шляхом
@@ -2148,12 +2154,12 @@
       itemB.forEach((b) => { const c = C(b.who); deeds[c.id].push(gv(c, "приніс ", "принесла ") + lc(byId(BAGS, b.item).t)); });
       const traitLine = (b) => { const it = traitsOf(C(b.who)).find((x) => x.id === b.trait); return it && it.use ? gx(it.use, C(b.who)) : ""; };
       const itemTxt = itemB.map((b) => { const it = byId(BAGS, b.item); return it.use ? gx(it.use, C(b.who)) : ""; }).concat(traitB.map(traitLine)).filter(Boolean).join(" ");
-      const card = (cardB.length ? " Допомогло й обладнання бункера: " + Array.from(new Set(cardB.map((b) => lc(b.text)))).join(", ") + "." : "") + (itemTxt ? " " + itemTxt : "");
+      const card = (cardB.length ? pick(r, [" Допомогло й обладнання бункера: ", " Знадобилось і те, що було в бункері: ", " Виручило й те, що в бункері: "]) + Array.from(new Set(cardB.map((b) => lc(b.text)))).join(", ") + "." : "") + (itemTxt ? " " + itemTxt : "");
       (s.gone || []).forEach((id) => { const it = byId(BAGS, C(id).bag); if (it.gone) lines.push(it.gone); });
       s.mods.filter((m) => m.kind === "bag").forEach((m) => { const it = byId(BAGS, m.item); if (it.hurt) lines.push(it.hurt); });
       s.mods.filter((m) => m.kind === "trait").forEach((m) => { const it = traitsOf(C(m.who)).find((x) => x.id === m.trait); if (it && it.hurt) lines.push(gx(it.hurt, C(m.who))); });
       const badCards = Array.from(new Set(s.mods.filter((m) => m.kind === "card").map((m) => lc(m.text))));
-      if (badCards.length) lines.push("Не допомагало й те, що в бункері: " + badCards.join(", ") + ".");
+      if (badCards.length) lines.push(pick(r, ["Не допомагало й те, що в бункері: ", "Сам бункер теж не допомагав: ", "А тут ще й бункер підводив: ", "Становище погіршувало й те, що в бункері: "]) + badCards.join(", ") + ".");
       if (th.perHead && s.fewer) {
         // усе вже сказано: запасів вистачило, бо їсти було кому менше
       } else if (s.outcome === "ok") {

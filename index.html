@@ -227,10 +227,10 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
 <div class="app" id="app"></div>
 <div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
 
-<script src="config.js?v=2026-11-28c"></script>
-<script src="net.js?v=2026-11-28c"></script>
-<script src="engine.js?v=2026-11-28c"></script>
-<script src="portrait.js?v=2026-11-28c"></script>
+<script src="config.js?v=2026-11-28d"></script>
+<script src="net.js?v=2026-11-28d"></script>
+<script src="engine.js?v=2026-11-28d"></script>
+<script src="portrait.js?v=2026-11-28d"></script>
 <script>
 (function () {
   "use strict";
@@ -335,7 +335,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   // Версія сторінки: у кого стара — гра попросить оновити (інакше телефони рахують по-різному)
-  const APP_VER = "2026-11-28c";
+  const APP_VER = "2026-11-28d";
   const outdated = (ver) => !ver || ver < APP_VER;
   async function createRoom() {
     if (!saveIdentity()) return;
@@ -453,7 +453,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     const qbar = canCard ? `<div class="qbar"><button type="button" class="mycard-btn" data-sheet="card">Моя картка</button><button type="button" class="mycard-btn" data-sheet="scen">Сценарій</button><button type="button" class="mycard-btn" data-sheet="table">Стіл</button></div>` : "";
     const chip = (S.mode === "online" && S.code ? `<button type="button" class="code-chip" id="roommenu" style="cursor:pointer">кімната <b>${esc(S.code)}</b></button>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "");
     return `<div class="hazard" aria-hidden="true"></div>
-      <div class="top" style="gap:8px"><div class="logo">БУНКЕР${S.mode === "online" ? "" : `<small>удвох на одному телефоні · ${E.CAPACITY} місця</small>`}</div><div style="display:flex;gap:6px;align-items:center">${chip}</div></div>${qbar}
+      <div class="top" style="gap:8px"><div class="logo">БУНКЕР</div><div style="display:flex;gap:6px;align-items:center">${chip}</div></div>${qbar}
       ${ph && ph !== "lobby" ? `<div class="stack-sm"><div class="steps" aria-hidden="true">${steps}</div><div class="phase-label">${PHASE_NAME[ph]}</div></div>` : ""}`;
   }
 
