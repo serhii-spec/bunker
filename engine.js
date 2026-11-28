@@ -214,6 +214,7 @@
     { id: "wood", t: "Столярство", fx: { tags: { build: 1 } } },
     { id: "moto", t: "Мотоцикли", fx: { tags: { trans: 1 } } },
     { id: "stars", t: "Астрономія, орієнтується по зорях", fx: { tags: { wild: 1 } } },
+    { id: "chemkit", t: "Варить самогон", fx: { tags: { sci: 1 } } },
     { id: "mushrooms", t: "Збирає гриби й знає, які їстівні", fx: { tags: { food: 1 } } },
     { id: "paint", t: "Розфарбовування за номерами", fx: {} },
     { id: "stamps", t: "Колекціонує марки", fx: {} },
@@ -1237,9 +1238,11 @@
       use: "Знадобилася аптечка, яку {приніс|принесла} {n}.", gone: "Аптечки вже не було — її витратили раніше." },
     { id: "antibio", kind: "use", t: "Запас антибіотиків", help: { lethal: ["sick"], v: 1.5, once: true }, pref: ["med", "sci"],
       use: "Врятували антибіотики, які {приніс|принесла} {n}.", gone: "Антибіотиків уже не лишилося." },
-    { id: "tools", kind: "use", t: "Набір інструментів", help: { tags: ["tech", "build"], v: 1 }, obst: ["rubble", "lock", "flood"], pref: ["tech", "build"],
+    { id: "tools", kind: "use", t: "Набір інструментів", help: { tags: ["tech", "build"], v: 1 }, obst: ["rubble", "lock", "flood"], pref: ["tech", "build"], counters: ["brokenlock", "leak"],
+      counterText: { brokenlock: "Зламаний замок на вхідних дверях полагодили інструментами, які {приніс|принесла} {n}.", leak: "Стелю, що протікала, залатали інструментами, які {приніс|принесла} {n}." },
       use: "Знадобився набір інструментів, який {приніс|принесла} {n}." },
-    { id: "crowbar", kind: "use", t: "Лом і домкрат", obst: ["rubble", "lock", "stairs"], after: { build: 0.5 }, pref: ["build", "trans"] },
+    { id: "crowbar", kind: "use", t: "Лом і домкрат", obst: ["rubble", "lock", "stairs"], after: { build: 0.5 }, pref: ["build", "trans"], counters: ["brokenlock"],
+      counterText: { brokenlock: "Двері зі зламаним замком на ніч підпирали ломом, який {приніс|принесла} {n}." } },
     { id: "rifle", kind: "use", t: "Мисливська рушниця з набоями", help: { lethal: ["intruders"], v: 1.5 }, after: { wild: 0.5 }, pref: ["wild", "sec"],
       use: "Рушниця, яку {приніс|принесла} {n}, остудила тих, хто ломився." },
     { id: "seeds", kind: "use", t: "Пакет насіння", after: { food: 1 }, pref: ["food"],
@@ -1248,9 +1251,10 @@
       use: "Допоміг радіоприймач, який {приніс|принесла} {n}.", surf: "Радіоприймач, який {приніс|принесла} {n}, зловив голоси інших уцілілих." },
     { id: "dosimeter", kind: "use", t: "Дозиметр", help: { ids: ["n1"], v: 1.5 }, after: { sci: 0.5 }, pref: ["sci"],
       use: "Дозиметр, який {приніс|принесла} {n}, показав, де фонить найсильніше." },
-    { id: "watertabs", kind: "use", t: "Таблетки для знезараження води", help: { ids: ["f3"], v: 1.5, once: true }, after: { wild: 0.5 },
+    { id: "watertabs", kind: "use", t: "Таблетки для знезараження води", help: { ids: ["f3", "ac2", "v6", "a2"], v: 1.5, once: true }, after: { wild: 0.5 },
       use: "Таблетки для води, які {приніс|принесла} {n}, пішли в хід.", gone: "Таблеток для води вже не було." },
-    { id: "resp", kind: "use", t: "Респіратори й запасні фільтри", help: { ids: ["n1", "n3", "v1", "v2", "f1"], v: 1 }, pref: ["med", "build"],
+    { id: "resp", kind: "use", t: "Респіратори й запасні фільтри", help: { ids: ["n1", "n3", "v1", "v2", "f1", "as2", "fg1", "b1", "ac4", "g3"], v: 1 }, pref: ["med", "build"], counters: ["blackmold"], obst: ["mold"],
+      counterText: { blackmold: "Від чорної цвілі на стінах рятували респіратори, які {приніс|принесла} {n}." },
       use: "Виручили респіратори, які {приніс|принесла} {n}." },
     { id: "rope", kind: "use", t: "Мотузка й мультитул", help: { tags: ["tech"], v: 0.5 }, obst: ["stairs", "rubble"], pref: ["wild"],
       use: "Мультитул, який {приніс|принесла} {n}, теж знадобився." },
@@ -1258,8 +1262,8 @@
       use: "Мішок консервів, який {приніс|принесла} {n}, розтягнув запаси.", gone: "Консерви з рюкзака давно з'їли." },
     { id: "vodka", kind: "two", t: "Ящик горілки", help: { lethal: ["injury", "cold"], v: 1 }, fx: { conflict: 0.5 },
       use: "Горілка, яку {приніс|принесла} {n}, пішла на знезараження й зігрівання." },
-    { id: "cat", kind: "two", t: "Кіт у переносці", help: { lethal: ["fight"], ids: ["zb2"], v: 1 }, harm: { lethal: ["hunger"], v: 0.5 }, counters: ["rats"],
-      useIds: { zb2: "Кіт, якого {приніс|принесла} {n}, за тиждень переловив щурів у коморі." }, counterText: "Щурів у коморі взяв на себе кіт, якого {приніс|принесла} {n}.",
+    { id: "cat", kind: "two", t: "Кіт у переносці", help: { lethal: ["fight"], ids: ["zb2"], v: 1 }, harm: { lethal: ["hunger"], v: 0.5 }, counters: ["rats"], obst: ["ratpack"],
+      useIds: { zb2: "Кіт, якого {приніс|принесла} {n}, за тиждень переловив щурів у коморі." }, counterText: { rats: "Щурів у коморі взяв на себе кіт, якого {приніс|принесла} {n}." },
       use: "Кіт, якого {приніс|принесла} {n}, ходив від одного до іншого, і злість якось відступала.", hurt: "Кіт теж хотів їсти." },
     { id: "pistol", kind: "two", t: "Пістолет без дозволу", help: { lethal: ["intruders"], v: 1 }, fx: { conflict: 0.5 }, notProf: ["police", "soldier", "mallguard"],
       use: "Пістолет, який {приніс|принесла} {n}, виявився дуже доречним." },
@@ -1281,14 +1285,15 @@
     { id: "powerbank", kind: "junk", t: "Розряджений повербанк на 20 000 мА·год" },
     { id: "condoms", kind: "use", t: "Пачка презервативів", help: { ids: ["h3", "ac2", "f3", "v6"], v: 1 },
       use: "Презервативи, які {приніс|принесла} {n}, стали флягами: в кожен влазило по два літри чистої води." },
-    { id: "extinguisher", kind: "use", t: "Вогнегасник", help: { ids: ["f6", "h7"], v: 2, once: true },
+    { id: "extinguisher", kind: "use", t: "Вогнегасник", help: { ids: ["f6", "h7", "h1"], v: 2, once: true }, obst: ["smolder", "sparks"],
       use: "Вогнегасник, який {приніс|принесла} {n}, збив полум'я, поки воно не пішло далі.", gone: "Вогнегасник уже використали раніше." },
     { id: "salo", kind: "use", t: "Сало в газеті", help: { lethal: ["hunger"], v: 1, once: true }, pref: ["food"],
       use: "Сало в газеті, яке {приніс|принесла} {n}, різали по тонкій скибочці на день.", gone: "Сало давно з'їли." },
     { id: "karaoke", kind: "two", t: "Караоке-мікрофон з колонкою й підсвіткою", help: { lethal: ["fight"], v: 0.75 }, harm: { lethal: ["intruders"], v: 0.5 },
       use: "Караоке, яке {приніс|принесла} {n}, рятувало вечори: важко сваритися, коли хтось фальшиво співає Скрябіна.", hurt: "Музику з бункера було чутно здалеку." },
     { id: "cosmetics", kind: "junk", t: "Косметичка" },
-    { id: "mannequin", kind: "junk", t: "Голова манекена з довгим волоссям" },
+    { id: "mannequin", kind: "junk", t: "Голова манекена з довгим волоссям", help: { lethal: ["fight"], v: 1, solo: true },
+      use: "Голова манекена, яку {приніс|принесла} {n}, отримала ім'я й стала співрозмовницею. Без неї {n} {з'їхав|з'їхала} б з глузду." },
     { id: "hamster", kind: "junk", t: "Опудало хом'ячка" },
     { id: "shrek", kind: "junk", t: "Фігурка Шрека" },
     { id: "perfume", kind: "junk", t: "Флакон дорогих парфумів" },
@@ -1425,8 +1430,9 @@
   // «Вага» речі з рюкзака для балансу персонажа
   function bagPower(b) {
     let plus = 0, minus = 0;
-    if (b.help) plus += b.help.v * (b.help.once ? 0.6 : 1) * (b.help.ids ? 0.6 : 1);
+    if (b.help) plus += b.help.v * (b.help.once ? 0.6 : 1) * (b.help.ids && !b.help.lethal ? 0.6 : 1) * (b.help.solo ? 0.3 : 1);
     if (b.obst) plus += 0.4;
+    if (b.counters) plus += 0.3 * b.counters.length;
     for (const v of Object.values(b.after || {})) plus += v;
     if (b.harm) minus += b.harm.v;
     minus += ((b.fx && b.fx.conflict) || 0) * 1.2;
@@ -1766,7 +1772,7 @@
       for (const c of cardHarm) if (c.h.lethal.includes(th.lethal)) {
         // очевидна протидія: кіт проти щурів тощо
         const ctr = members.find((m) => alive.has(m.id) && bagOf(m) && (bagOf(m).counters || []).includes(c.id));
-        if (ctr) mods.push({ v: 0, kind: "counter", who: ctr.id, item: bagOf(ctr).id });
+        if (ctr) mods.push({ v: 0, kind: "counter", who: ctr.id, item: bagOf(ctr).id, card: c.id });
         else mods.push({ v: c.h.v, kind: "card", text: c.text });
       }
       const fewer = th.lethal === "hunger" && alive.size < members.length;
@@ -1798,6 +1804,7 @@
         if (!alive.has(m.id) || !h) continue;
         const match = (h.ids && h.ids.includes(th.id)) || (h.lethal && h.lethal.includes(th.lethal)) || (h.tags && h.tags.some((t) => th.ways[t]));
         if (!match) continue;
+        if (h.solo && alive.size !== 1) continue; // лише коли людина лишилась сама
         if (h.once && spent.has(bb.id)) { gone.push(m.id); continue; }
         bonus.push({ text: bb.t, v: h.v, tag: "bag", who: m.id, item: bb.id });
         if (h.once) spent.add(bb.id);
@@ -2252,7 +2259,7 @@
       const card = (cardB.length ? pick(r, [" Допомогло й обладнання бункера: ", " Знадобилось і те, що було в бункері: ", " Виручило й те, що в бункері: "]) + Array.from(new Set(cardB.map((b) => lc(b.text)))).join(", ") + "." : "") + (itemTxt ? " " + itemTxt : "");
       (s.gone || []).forEach((id) => { const it = byId(BAGS, C(id).bag); if (it.gone) lines.push(it.gone); });
       s.mods.filter((m) => m.kind === "bag").forEach((m) => { const it = byId(BAGS, m.item); if (it.hurt) lines.push(it.hurt); });
-      s.mods.filter((m) => m.kind === "counter").forEach((m) => { const it = byId(BAGS, m.item); if (it.counterText) lines.push(gx(it.counterText, C(m.who))); });
+      s.mods.filter((m) => m.kind === "counter").forEach((m) => { const it = byId(BAGS, m.item); const t = typeof it.counterText === "object" ? it.counterText[m.card] : it.counterText; if (t) lines.push(gx(t, C(m.who))); });
       s.mods.filter((m) => m.kind === "trait").forEach((m) => { const it = traitsOf(C(m.who)).find((x) => x.id === m.trait); if (it && it.hurt) lines.push(gx(it.hurt, C(m.who))); });
       const badCards = Array.from(new Set(s.mods.filter((m) => m.kind === "card").map((m) => lc(m.text))));
       if (badCards.length) lines.push(pick(r, ["Не допомагало й те, що в бункері: ", "Сам бункер теж не допомагав: ", "А тут ще й бункер підводив: ", "Становище погіршувало й те, що в бункері: "]) + badCards.join(", ") + ".");
