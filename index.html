@@ -125,6 +125,8 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
 .f.pickrow .st.pick { color: var(--amber); }
 .votebtn { display: block; margin-top: 12px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bad); background: transparent; color: var(--bad); font: 700 15px/1.2 var(--font-display); text-align: center; cursor: pointer; }
 .votebtn[aria-pressed="true"] { background: var(--bad); color: #fff; }
+.qbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.qbar .mycard-btn { width: 100%; padding: 10px 6px; }
 .mycard-btn { font: 600 12px/1 var(--font-mono); letter-spacing: .04em; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--amber); background: rgba(240,164,58,.1); color: var(--amber); cursor: pointer; }
 .sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); display: grid; align-items: end; }
 .sheet-in { max-height: 88vh; overflow: auto; background: var(--bg); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 16px max(16px, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 16px); display: grid; gap: 12px; }
@@ -225,10 +227,10 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
 <div class="app" id="app"></div>
 <div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
 
-<script src="config.js?v=2026-11-28b"></script>
-<script src="net.js?v=2026-11-28b"></script>
-<script src="engine.js?v=2026-11-28b"></script>
-<script src="portrait.js?v=2026-11-28b"></script>
+<script src="config.js?v=2026-11-28c"></script>
+<script src="net.js?v=2026-11-28c"></script>
+<script src="engine.js?v=2026-11-28c"></script>
+<script src="portrait.js?v=2026-11-28c"></script>
 <script>
 (function () {
   "use strict";
@@ -333,7 +335,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   // Версія сторінки: у кого стара — гра попросить оновити (інакше телефони рахують по-різному)
-  const APP_VER = "2026-11-28b";
+  const APP_VER = "2026-11-28c";
   const outdated = (ver) => !ver || ver < APP_VER;
   async function createRoom() {
     if (!saveIdentity()) return;
@@ -448,9 +450,10 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     const idx = PHASES.indexOf(ph && isVote(ph) ? "v" + ph.slice(1) : ph);
     const steps = PHASES.map((p, i) => `<span class="${i < idx ? "done" : i === idx ? "now" : ""}"></span>`).join("");
     const canCard = v && v.versus && v.setup && ph !== "lobby" && myIndex(v) >= 0;
-    const chip = (canCard ? `<button type="button" class="mycard-btn" id="mycard">Моя картка</button> ` : "") + (S.mode === "online" && S.code ? `<button type="button" class="code-chip" id="roommenu" style="cursor:pointer">кімната <b>${esc(S.code)}</b></button>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "");
+    const qbar = canCard ? `<div class="qbar"><button type="button" class="mycard-btn" data-sheet="card">Моя картка</button><button type="button" class="mycard-btn" data-sheet="scen">Сценарій</button><button type="button" class="mycard-btn" data-sheet="table">Стіл</button></div>` : "";
+    const chip = (S.mode === "online" && S.code ? `<button type="button" class="code-chip" id="roommenu" style="cursor:pointer">кімната <b>${esc(S.code)}</b></button>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "");
     return `<div class="hazard" aria-hidden="true"></div>
-      <div class="top" style="gap:8px"><div class="logo">БУНКЕР<small>${S.mode === "online" ? "гра вчотирьох · кожен за себе" : "удвох на одному телефоні"} · ${E.CAPACITY} місця</small></div><div style="display:flex;gap:6px;align-items:center">${chip}</div></div>
+      <div class="top" style="gap:8px"><div class="logo">БУНКЕР${S.mode === "online" ? "" : `<small>удвох на одному телефоні · ${E.CAPACITY} місця</small>`}</div><div style="display:flex;gap:6px;align-items:center">${chip}</div></div>${qbar}
       ${ph && ph !== "lobby" ? `<div class="stack-sm"><div class="steps" aria-hidden="true">${steps}</div><div class="phase-label">${PHASE_NAME[ph]}</div></div>` : ""}`;
   }
 
@@ -692,14 +695,18 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
       <button role="tab" aria-selected="${S.ui.tab === "me"}" data-tab="me">Мій персонаж</button>
       <button role="tab" aria-selected="${S.ui.tab === "table"}" data-tab="table">Стіл</button></div>`;
     let body;
-    if (S.ui.tab === "me") {
+    if (v.versus) {
+      // вчотирьох: без вкладок — сценарій і стіл є в кнопках угорі
+      body = submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>` + tableHtml(v, mi)
+        : `<section class="panel amber"><div class="kicker">Позначте ${N} ${risy(N)}, які покажете всім</div><p class="small muted" style="margin:0">Решту можна приховати. Але у фіналі правда все одно вийде назовні.</p></section>` + myCard(me, v.revealed[me.id], N);
+    } else if (S.ui.tab === "me") {
       body = (submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>`
         : `<section class="panel amber"><div class="kicker">Позначте ${N} ${risy(N)}, які покажете всім</div><p class="small muted" style="margin:0">Решту можна приховати. Але у фіналі правда все одно вийде назовні.</p></section>`)
         + myCard(me, v.revealed[me.id], submitted ? 0 : N);
     } else {
       body = tableHtml(v, mi);
     }
-    $app.innerHTML = `${header(v)}${historyBanner(v)}${scenarioPanel(v, true)}${tabs}<div class="stack fade-in">${body}</div>
+    $app.innerHTML = `${header(v)}${historyBanner(v)}${v.versus ? "" : scenarioPanel(v, true) + tabs}<div class="stack fade-in">${body}</div>
       ${local ? "" : `<section class="panel"><div class="kicker">Хто вже розкрив</div>${waitLine(v, roundKey, (a) => Array.isArray(a[roundKey]) && a[roundKey].length === N)}</section>`}`;
     $app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { S.ui.tab = b.dataset.tab; render(); });
     $app.querySelectorAll(".reveal-opt[data-k]").forEach((b) => b.onclick = () => {
@@ -980,14 +987,18 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
       if (S.mode === "online" && S.game && S.game.ver && S.game.ver > APP_VER) {
         $app.insertAdjacentHTML("afterbegin", `<div class="notice err">У вас стара версія гри. <button class="btn primary block" style="margin-top:8px" onclick="location.reload()">Оновити сторінку</button></div>`);
       }
-      const mc = document.getElementById("mycard");
-      if (mc) mc.onclick = () => { S.ui.cardOpen = true; render(); };
-      if (S.ui.cardOpen && v.versus && myIndex(v) >= 0) {
-        const me = v.setup.candidates[myIndex(v)];
-        $app.insertAdjacentHTML("beforeend", `<div class="sheet" id="sheet"><div class="sheet-in"><div class="phase-head"><h2>Моя картка</h2><button class="btn ghost" id="sheetx">Закрити</button></div>
-          <p class="small muted" style="margin:0">Бачите лише ви. «Відкрито» — те, що вже знають усі.</p>${myCard(me, v.revealed[me.id], 0, true)}</div></div>`);
-        document.getElementById("sheetx").onclick = () => { S.ui.cardOpen = false; render(); };
-        document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") { S.ui.cardOpen = false; render(); } };
+      // Швидкі шторки: моя картка, сценарій з бункером, стіл з усіма кандидатами
+      $app.querySelectorAll("[data-sheet]").forEach((bt) => bt.onclick = () => { S.ui.sheet = bt.dataset.sheet; render(); });
+      if (S.ui.sheet && v.versus && myIndex(v) >= 0) {
+        const mi = myIndex(v), me = v.setup.candidates[mi];
+        const T = { card: "Моя картка", scen: "Сценарій", table: "Стіл" };
+        const body = S.ui.sheet === "card" ? `<p class="small muted" style="margin:0">Бачите лише ви. «Відкрито» — те, що вже знають усі.</p>${myCard(me, v.revealed[me.id], 0, true)}`
+          : S.ui.sheet === "scen" ? scenarioPanel(v) + bunkerList(v)
+          : `<p class="small muted" style="margin:0">Те, що кожен уже розкрив.</p>` + v.setup.candidates.map((c, i) => dossier(c, v.revealed[c.id], { me: i === mi, expelled: v.expelled.includes(c.id) })).join("");
+        $app.insertAdjacentHTML("beforeend", `<div class="sheet" id="sheet"><div class="sheet-in"><div class="phase-head"><h2>${T[S.ui.sheet]}</h2><button class="btn ghost" id="sheetx">Закрити</button></div>${body}</div></div>`);
+        const close = () => { S.ui.sheet = null; render(); };
+        document.getElementById("sheetx").onclick = close;
+        document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") close(); };
       }
       // спільний відлік перед результатом голосування: усі телефони показують його одночасно
       if (v.versus && v.history) {
