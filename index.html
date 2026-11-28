@@ -227,10 +227,10 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
 <div class="app" id="app"></div>
 <div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
 
-<script src="config.js?v=2026-11-28g"></script>
-<script src="net.js?v=2026-11-28g"></script>
-<script src="engine.js?v=2026-11-28g"></script>
-<script src="portrait.js?v=2026-11-28g"></script>
+<script src="config.js?v=2026-11-28h"></script>
+<script src="net.js?v=2026-11-28h"></script>
+<script src="engine.js?v=2026-11-28h"></script>
+<script src="portrait.js?v=2026-11-28h"></script>
 <script>
 (function () {
   "use strict";
@@ -335,7 +335,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   // Версія сторінки: у кого стара — гра попросить оновити (інакше телефони рахують по-різному)
-  const APP_VER = "2026-11-28g";
+  const APP_VER = "2026-11-28h";
   const outdated = (ver) => !ver || ver < APP_VER;
   async function createRoom() {
     if (!saveIdentity()) return;
