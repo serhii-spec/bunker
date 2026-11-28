@@ -137,14 +137,14 @@
   const HEALTH = [
     { id: "ok", t: "Цілком здоровий|Цілком здорова", w: 6 },
     { id: "fit", t: "Відмінна фізична форма", w: 2, fx: { tags: { sec: 1, wild: 1 } }, maxAge: 59 },
-    { id: "asthma", t: "Астма, легка форма", w: 1, fx: { burden: 1 } },
-    { id: "diab", t: "Діабет 1 типу — потрібен інсулін", w: 1, fx: { burden: 2 } },
-    { id: "htn", t: "Гіпертонія", w: 1, fx: { burden: 1 }, minAge: 35 },
+    { id: "asthma", t: "Астма, легка форма", w: 1, fx: { burden: 1 }, vuln: ["sick"], lungs: true },
+    { id: "diab", t: "Діабет 1 типу — потрібен інсулін", w: 1, fx: { burden: 2 }, vuln: ["hunger", "sick"] },
+    { id: "htn", t: "Гіпертонія", w: 1, fx: { burden: 1 }, vuln: ["cold"], minAge: 35 },
     { id: "tremor", t: "Тремор рук", w: 1, fx: { tags: { med: -1, tech: -1 } }, risk: ["injury"], minAge: 30 },
     { id: "eyes", t: "Сильна короткозорість, окуляри лише одні", w: 1, fx: { tags: { sec: -1 } }, risk: ["intruders", "injury"] },
     { id: "knee", t: "Стара травма коліна", w: 1, fx: { tags: { wild: -1, sec: -1 } }, risk: ["intruders", "cold"] },
     { id: "deaf", t: "Погано чує на одне вухо", w: 1, fx: {} },
-    { id: "allergy", t: "Алергія на пил і цвіль", w: 1, fx: { burden: 1 } },
+    { id: "allergy", t: "Алергія на пил і цвіль", w: 1, fx: { burden: 1 }, vuln: ["sick"], lungs: true },
     { id: "donor", t: "Універсальний донор, перша негативна група", w: 1, fx: { help: { lethal: ["injury"], v: 1 } }, use: "{n} {віддав|віддала} свою кров пораненому." },
     { id: "immune", t: "Залізний імунітет, десять років не хворів|Залізний імунітет, десять років не хворіла", w: 1, fx: { immune: ["sick"] } },
     { id: "sharp", t: "Гострий зір і слух", w: 1, fx: { tags: { sec: 1 } } },
@@ -152,15 +152,15 @@
     { id: "oneeye", t: "Не бачить одним оком", w: 1, fx: { tags: { sec: -1 } } },
     { id: "prosth", t: "Протез ноги нижче коліна", w: 1, fx: { tags: { wild: -1, sec: -1 } }, risk: ["intruders"] },
     { id: "deaffull", t: "Повністю глухий|Повністю глуха", w: 1, fx: { tags: { comm: -1 } }, risk: ["intruders"] },
-    { id: "epilepsy", t: "Епілепсія, ліків на пів року", w: 1, fx: { burden: 1 } },
-    { id: "kidneys", t: "Хворі нирки: сувора дієта й ліки", w: 1, fx: { burden: 1 } },
-    { id: "pacemaker", t: "Кардіостимулятор", w: 1, fx: { burden: 1 }, minAge: 40 },
+    { id: "epilepsy", t: "Епілепсія, ліків на пів року", w: 1, fx: { burden: 1 }, vuln: ["injury"] },
+    { id: "kidneys", t: "Хворі нирки: сувора дієта й ліки", w: 1, fx: { burden: 1 }, vuln: ["hunger"] },
+    { id: "pacemaker", t: "Кардіостимулятор", w: 1, fx: { burden: 1 }, vuln: ["cold"], minAge: 40 },
     { id: "obese", t: "Ожиріння", w: 1, fx: { tags: { wild: -1, sec: -1 } } },
-    { id: "bronch", t: "Хронічний бронхіт курця", w: 1, fx: { burden: 1 }, risk: ["sick"], minAge: 30 },
+    { id: "bronch", t: "Хронічний бронхіт курця", w: 1, fx: { burden: 1 }, vuln: ["sick", "cold"], lungs: true, minAge: 30 },
     { id: "hemo", t: "Гемофілія: кров погано згортається", w: 1, fx: { burden: 0.5 }, risk: ["injury"] },
     { id: "colorblind", t: "Дальтонізм", w: 1, fx: { tags: { tech: -1 } } },
-    { id: "migraine", t: "Мігрені, що валять з ніг на добу", w: 1, fx: { burden: 1 } },
-    { id: "depr", t: "Депресія, лікується", w: 1, fx: { burden: 1 } },
+    { id: "migraine", t: "Мігрені, що валять з ніг на добу", w: 1, fx: { burden: 1 }, vuln: ["hunger"] },
+    { id: "depr", t: "Депресія, лікується", w: 1, fx: { burden: 1 }, vuln: ["cold"] },
     { id: "ptsd", t: "ПТСР: кошмари й спалахи гніву", w: 1, fx: { conflict: 1 } },
     { id: "bipolar", t: "Біполярний розлад без ліків", w: 1, fx: { conflict: 1 } },
     { id: "insomnia", t: "Хронічне безсоння", w: 1, fx: { conflict: 0.5 } },
@@ -1209,8 +1209,8 @@
       use: "Кіт, якого {приніс|принесла} {n}, ходив від одного до іншого, і злість якось відступала.", hurt: "Кіт теж хотів їсти." },
     { id: "pistol", kind: "two", t: "Пістолет без дозволу", help: { lethal: ["intruders"], v: 1 }, fx: { conflict: 0.5 }, notProf: ["police", "soldier", "mallguard"],
       use: "Пістолет, який {приніс|принесла} {n}, виявився дуже доречним." },
-    { id: "cigs", kind: "two", t: "Блок цигарок", help: { lethal: ["fight"], v: 0.5, once: true }, harm: { lethal: ["sick"], v: 0.5 }, harmOnce: true,
-      use: "Цигарки, які {приніс|принесла} {n}, трохи заспокоїли нерви.", hurt: "[[Тютюновий дим тільки шкодив.//Тютюновий дим у тісноті хворим не допомагав.//Тютюновий дим у тісноті хворим не допомагав.]]" },
+    { id: "cigs", kind: "two", t: "Блок цигарок", help: { lethal: ["fight", "intruders"], v: 1, once: true }, harm: { lethal: ["sick"], v: 0.75, lungs: true }, harmOnce: true,
+      use: "Цигарки, які {приніс|принесла} {n}, стали валютою: за пачку можна було домовитися з ким завгодно.", hurt: "Тютюновий дим у тісноті душив тих, у кого слабкі легені." },
     { id: "sleep", kind: "two", t: "Сильне снодійне", help: { ids: ["f2", "v3"], v: 1, once: true }, harm: { lethal: ["injury"], v: 0.5 },
       use: "Снодійне, яке {приніс|принесла} {n}, дало всім нарешті виспатися.", hurt: "Сонні й загальмовані, працювали необережно." },
     { id: "cash", kind: "two", t: "Сумка готівки", help: { lethal: ["cold"], v: 1, once: true }, fx: { conflict: 0.5 },
@@ -1665,7 +1665,8 @@
       // Їжу запасали на всю групу: коли людей поменшало, на кожного припадає більше
       for (const m of members) {
         const bb = bagOf(m);
-        if (alive.has(m.id) && bb && bb.harm && bb.harm.lethal.includes(th.lethal) && !(bb.harmOnce && spent.has(bb.id))) {
+        if (alive.has(m.id) && bb && bb.harm && bb.harm.lethal.includes(th.lethal) && !(bb.harmOnce && spent.has(bb.id))
+          && (!bb.harm.lungs || members.some((o) => alive.has(o.id) && hasLungs(o)))) {
           mods.push({ v: bb.harm.v, who: m.id, kind: "bag", item: bb.id });
           if (bb.harmOnce) spent.add(bb.id); // блок цигарок не вічний: скурили — і шкоди більше немає
         }
@@ -1754,6 +1755,14 @@
   }
 
   // Хто гине — випливає з природи загрози. Немає вразливого — ніхто не гине, але бункер слабшає.
+  // До яких бід вразлива людина через хворобу (глибока старість — до холоду й хвороб)
+  function vulnOf(m) {
+    const h = HEALTH.find((x) => x.id === m.health);
+    const out = (h && h.vuln) ? h.vuln.slice() : [];
+    if (m.age >= 66) out.push("cold", "sick");
+    return out;
+  }
+  const hasLungs = (m) => { const h = HEALTH.find((x) => x.id === m.health); return !!(h && h.lungs); };
   function riskOf(m) {
     const out = [];
     for (const k of TRAIT_KEYS) { const it = POOLS[k]().find((x) => x.id === m[k]); if (it && it.risk) out.push(...it.risk); }
@@ -1770,7 +1779,7 @@
     if (list.length === 1) return { id: list[0].id, why: "alone" };
     // залізний імунітет: хвороба забирає таку людину останньою
     if (th.lethal === "sick") { const ok = list.filter((m) => !traitsOf(m).some((it) => it.fx && it.fx.immune)); if (ok.length) list = ok; }
-    const weak = list.filter((m) => profs[m.id].burden > 0).sort((a, b) => (profs[b.id].burden - profs[a.id].burden) || old(a, b))[0];
+    const weak = list.filter((m) => profs[m.id].burden > 0 && vulnOf(m).includes(th.lethal)).sort((a, b) => (profs[b.id].burden - profs[a.id].burden) || old(a, b))[0];
     const elder = list.filter((m) => m.age >= 62).sort(old)[0];
     if (th.lethal === "fight") {
       const c = list.filter((m) => profs[m.id].conflict > 0).sort((a, b) => (profs[b.id].conflict - profs[a.id].conflict) || old(a, b))[0];
@@ -2473,21 +2482,24 @@
       if (!v1.done) return { ...base, phase: "v" + round, round, allowed: left, votes: v1.votes, voters: v1.voters };
       let tied = top(v1.votes), out = null, how = "vote", v2 = null, dead = null;
       if (tied.length === 1) out = tied[0];
-      else {
+      else if (expelled.length) {
+        // нічия, коли вже є вигнаний: одразу вирішує він (живих троє — переголосування нічого б не дало)
+        const di = ids.indexOf(expelled[0]);
+        const d = acts[di]["d" + round];
+        if (!(d && tied.includes(d))) return { ...base, phase: "d" + round, round, allowed: tied, decider: di, first: v1.votes };
+        out = d; how = "dead"; dead = di;
+      } else {
         v2 = tally("w" + round, tied);
         if (!v2.done) return { ...base, phase: "w" + round, round, allowed: tied, votes: v2.votes, voters: v2.voters, first: v1.votes };
         const t2 = top(v2.votes);
         if (t2.length === 1) { out = t2[0]; how = "revote"; }
-        else if (expelled.length) {
-          // глухий кут: вирішує вигнаний (перший за дверима)
-          const di = ids.indexOf(expelled[0]);
-          const d = acts[di]["d" + round];
-          if (!(d && t2.includes(d))) return { ...base, phase: "d" + round, round, allowed: t2, decider: di, first: v1.votes, second: v2.votes };
-          out = d; how = "dead"; dead = di;
-        } else { out = pick(rng("lot:" + game.seed + ":" + round), t2); how = "lot"; tied = t2; }
+        else { out = pick(rng("lot:" + game.seed + ":" + round), t2); how = "lot"; tied = t2; }
       }
       expelled.push(out);
-      history.push({ round, out, how, votes: v1.votes, revotes: v2 ? v2.votes : null, tied: tied.length > 1 ? tied : null, decider: dead });
+      // коли саме з'явився вирішальний голос — щоб усі телефони показали результат одночасно
+      let at = 0;
+      for (const a of acts) for (const k of ["v", "w", "d"]) at = Math.max(at, a[k + round + "@"] || 0);
+      history.push({ round, out, how, votes: v1.votes, revotes: v2 ? v2.votes : null, tied: tied.length > 1 ? tied : null, decider: dead, at });
     }
     const chosen = ids.filter((id) => !expelled.includes(id));
     const result = resolve(setup, chosen);

@@ -117,6 +117,20 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
 .tagline { font: 500 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .tagline.p { color: var(--amber); }
 .fields { display: grid; gap: 6px; }
+.f.pickrow { grid-template-columns: 92px 1fr auto; padding: 8px; margin: 0 -8px; border-radius: 8px; border: 1px solid transparent; }
+button.f.pickrow { width: calc(100% + 16px); text-align: left; background: var(--bg); border-color: var(--line); color: inherit; font: inherit; cursor: pointer; }
+button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: rgba(240,164,58,.10); }
+.f.pickrow .st { font: 500 10px/1.6 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; padding-top: 1px; }
+.f.pickrow .st.open { color: var(--ok); }
+.f.pickrow .st.pick { color: var(--amber); }
+.votebtn { display: block; margin-top: 12px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bad); background: transparent; color: var(--bad); font: 700 15px/1.2 var(--font-display); text-align: center; cursor: pointer; }
+.votebtn[aria-pressed="true"] { background: var(--bad); color: #fff; }
+.mycard-btn { font: 600 12px/1 var(--font-mono); letter-spacing: .04em; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--amber); background: rgba(240,164,58,.1); color: var(--amber); cursor: pointer; }
+.sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); display: grid; align-items: end; }
+.sheet-in { max-height: 88vh; overflow: auto; background: var(--bg); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 16px max(16px, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 16px); display: grid; gap: 12px; }
+.count { position: fixed; inset: 0; z-index: 60; background: rgba(10,11,13,.94); display: grid; place-content: center; text-align: center; gap: 10px; }
+.count b { font: 900 96px/1 var(--font-display); color: var(--amber); }
+
 .f { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; font-size: 14px; }
 .f .k { font: 500 11px/1.6 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 1px; }
 .f .v { display: grid; gap: 4px; }
@@ -303,7 +317,8 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       const ref = S.db.doc("games/" + S.code + "/players/" + myPid);
       const cur = S.pdocs[myPid] || {};
       const sameSeed = cur.seed === S.game.seed;
-      const acts = Object.assign({}, sameSeed ? cur.acts || {} : {}, patchActs || {});
+      const stamp = {}; for (const k in patchActs || {}) stamp[k + "@"] = Date.now();
+      const acts = Object.assign({}, sameSeed ? cur.acts || {} : {}, patchActs || {}, stamp);
       const doc = Object.assign({ pid: myPid, name: S.name, joinedAt: cur.joinedAt || Date.now() }, extra || {}, { seed: S.game.seed, acts });
       S.pdocs[myPid] = doc; render();
       try { await ref.set(doc); }
@@ -414,7 +429,7 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
   const PHASES_CO = ["intro", "r1", "x1", "r2", "x2", "r3", "x3", "final"];
   const PHASES_VS = ["intro", "r1", "v1", "r2", "v2", "final"];
   const PHASE_NAME = { lobby: "Збір", intro: "Брифінг", r1: "Раунд 1", x1: "Перше вигнання", r2: "Раунд 2", x2: "Друге вигнання", r3: "Раунд 3", x3: "Останнє вигнання", final: "Фінал",
-    v1: "Перше голосування", w1: "Переголосування", d1: "Жереб", v2: "Останнє голосування", w2: "Переголосування", d2: "Вирішує вигнаний" };
+    v1: "Перше голосування", w1: "Переголосування", d1: "Вирішує вигнаний", v2: "Останнє голосування", w2: "Переголосування", d2: "Вирішує вигнаний" };
   const isVote = (p) => /^[vwd]\d$/.test(p);
   const isRound = (p) => /^r\d$/.test(p);
   const isExpel = (p) => /^x\d$/.test(p);
@@ -425,9 +440,10 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
     const PHASES = v && v.versus ? PHASES_VS : PHASES_CO;
     const idx = PHASES.indexOf(ph && isVote(ph) ? "v" + ph.slice(1) : ph);
     const steps = PHASES.map((p, i) => `<span class="${i < idx ? "done" : i === idx ? "now" : ""}"></span>`).join("");
-    const chip = S.mode === "online" && S.code ? `<div class="code-chip">кімната <b>${esc(S.code)}</b></div>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "";
+    const canCard = v && v.versus && v.setup && ph !== "lobby" && myIndex(v) >= 0;
+    const chip = (canCard ? `<button type="button" class="mycard-btn" id="mycard">Моя картка</button> ` : "") + (S.mode === "online" && S.code ? `<div class="code-chip">кімната <b>${esc(S.code)}</b></div>` : S.mode === "local" ? `<div class="code-chip">один телефон</div>` : "");
     return `<div class="hazard" aria-hidden="true"></div>
-      <div class="top"><div class="logo">БУНКЕР<small>${S.mode === "online" ? "гра вчотирьох · кожен за себе" : "удвох на одному телефоні"} · ${E.CAPACITY} місця</small></div>${chip}</div>
+      <div class="top" style="gap:8px"><div class="logo">БУНКЕР<small>${S.mode === "online" ? "гра вчотирьох · кожен за себе" : "удвох на одному телефоні"} · ${E.CAPACITY} місця</small></div><div style="display:flex;gap:6px;align-items:center">${chip}</div></div>
       ${ph && ph !== "lobby" ? `<div class="stack-sm"><div class="steps" aria-hidden="true">${steps}</div><div class="phase-label">${PHASE_NAME[ph]}</div></div>` : ""}`;
   }
 
@@ -440,6 +456,12 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
     return `<span class="ava ${size || ""} ${dead ? "dead" : ""}">${window.BunkerPortrait ? window.BunkerPortrait.portrait(c, seed, { hideAge: !known }) : ""}</span>`;
   }
   function currentSeed() { return S.mode === "local" ? S.local.game.seed : (S.game && S.game.seed) || ""; }
+  // Велике — справжнє ім'я гравця, дрібно — персонаж, за якого він грає
+  function identHtml(c, me, out, avaHtml) {
+    const big = c.isPlayer && c.playerName ? c.playerName : c.name;
+    const small = c.isPlayer && c.playerName ? (me ? "ви · " : "") + "грає за: " + c.name : "незнайомець";
+    return `<div class="ident">${avaHtml}<div class="who-wrap"><div class="who">${esc(big)}</div><div class="tagline ${c.isPlayer ? "p" : ""}">${out ? "за дверима · " : ""}${esc(small)}</div></div></div>`;
+  }
   function dossier(c, revealed, opts) {
     opts = opts || {};
     const keys = E.OPEN_KEYS.concat(E.HIDDEN_KEYS);
@@ -453,10 +475,9 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       return `<div class="f ${flash.includes(k) ? "just-revealed" : ""}"><div class="k">${E.KEY_LABEL[k]}</div><div class="v"><div>${val}${hiddenMark}</div>${chips}</div></div>`;
     }).join("");
     const out = opts.expelled;
-    const label = (out ? "за дверима · " : "") + (c.isPlayer ? (opts.me ? "це ви · " + esc(c.playerName) : "гравець · " + esc(c.playerName)) : "незнайомець");
     return `<article class="dossier ${c.isPlayer ? "player" : ""} ${opts.me ? "me" : ""} ${out ? "out" : ""}">
-      <div class="ident">${ava(c, "", opts.dead || out, opts.all)}<div class="who-wrap"><div class="who">${esc(c.name)}</div><div class="tagline ${c.isPlayer ? "p" : ""}">${label}</div></div></div>
-      <div class="fields">${rows}</div></article>`;
+      ${identHtml(c, opts.me, out, ava(c, "", opts.dead || out, opts.all))}
+      <div class="fields">${opts.rowsHtml || rows}</div>${opts.foot || ""}</article>`;
   }
 
   function bunkerList(v) {
@@ -492,7 +513,7 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       <div class="kicker">Катастрофа</div>
       <h2>${esc(sc.t)}</h2>
       <p>${esc(sc.d)}</p>
-      <div class="row"><span class="chip">у бункері: ${E.durText(sc.months)}</span><span class="chip">місць: ${E.CAPACITY} з 5</span></div>
+      <div class="row"><span class="chip">у бункері: ${E.durText(sc.months)}</span><span class="chip">місць: ${E.CAPACITY} з ${v.versus ? E.VS_PLAYERS : 5}</span></div>
       <div class="stack-sm"><div class="kicker">Світ після виходу</div><p class="small">${esc(sc.after)}</p></div>
       <p class="small muted">Що чекає всередині й після виходу, ви не знаєте. Думайте, хто знадобиться в такому світі.</p>
     </section>`;
@@ -588,7 +609,7 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
     const mi = myIndex(v);
     const local = S.mode === "local";
     const meDone = local ? false : !!(v.players[mi] && (v.players[mi].acts || {}).intro);
-    const roles = v.setup.candidates.filter((c) => c.isPlayer).map((c, i) => `<div class="ident">${ava(c, "lg")}<div class="who-wrap"><span class="tagline p">${esc(c.playerName)}${i === mi ? " (ви)" : ""} грає за</span><b style="font:700 18px/1.2 var(--font-display)">${esc(c.name)}</b><span class="small">${esc(E.traitText(c, "prof"))}</span></div></div>`).join("");
+    const roles = v.setup.candidates.filter((c) => c.isPlayer).map((c, i) => `<div class="ident">${ava(c, "lg")}<div class="who-wrap"><b style="font:700 18px/1.2 var(--font-display)">${esc(c.playerName)}${i === mi ? " (ви)" : ""}</b><span class="tagline p">грає за: ${esc(c.name)}</span><span class="small">${esc(E.traitText(c, "prof"))}</span></div></div>`).join("");
     $app.innerHTML = `${header(v)}
       <section class="panel fade-in"><div class="kicker">${v.versus ? "Хто за кого грає" : "Ваші персонажі · згенеровані грою"}</div>${roles}</section>
 
@@ -602,6 +623,20 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       : `<button class="btn primary block" id="go">Зрозуміло, до першого раунду</button>`);
     const go = document.getElementById("go");
     if (go) go.onclick = () => act("intro", true);
+  }
+
+  // Ваша картка: усі риси; відкриті позначені, приховані можна відмітити для розкриття (N > 0)
+  function myCard(c, revealed, N, plain) {
+    const flash = S.ui.flash[c.id] || [];
+    const rows = E.OPEN_KEYS.concat(E.HIDDEN_KEYS).map((k) => {
+      const open = revealed.includes(k);
+      const on = !plain && S.ui.sel.includes(k);
+      const state = open ? `<span class="st open">відкрито</span>` : on ? `<span class="st pick">покажу</span>` : `<span class="st">приховано</span>`;
+      const inner = `<div class="k">${E.KEY_LABEL[k]}</div><div class="v"><div>${esc(E.traitText(c, k))}</div></div>${state}`;
+      if (N > 0 && !open) return `<button type="button" class="f pickrow reveal-opt" data-k="${k}" aria-pressed="${on}">${inner}</button>`;
+      return `<div class="f pickrow ${open ? "is-open" : ""} ${flash.includes(k) ? "just-revealed" : ""}">${inner}</div>`;
+    }).join("");
+    return dossier(c, revealed, { me: true, all: true, rowsHtml: rows });
   }
 
   function revealPicker(c, revealed, N) {
@@ -640,7 +675,7 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
     }
     const me = v.setup.candidates[mi];
     if (!local && v.expelled.includes(me.id)) {
-      $app.innerHTML = `${header(v)}${historyBanner(v)}<div class="notice">${v.versus ? "Вас вигнали: " + esc(me.name) + " лишається за дверима. Розкривати й голосувати ви більше не можете — але сперечатися вголос ніхто не забороняє. А якщо живі зайдуть у глухий кут, вирішальне слово буде за вами." : "Ваш персонаж " + esc(me.name) + " лишився за дверима. Розкривати більше нічого, але в наступному вигнанні ви голосуєте як і раніше."}</div>${tableHtml(v, mi)}`;
+      $app.innerHTML = `${header(v)}${historyBanner(v)}<div class="notice">${v.versus ? "Вас вигнали, ви лишаєтесь за дверима. Розкривати й голосувати ви більше не можете — але сперечатися вголос ніхто не забороняє. А якщо голоси розділяться порівну, вирішальне слово буде за вами." : "Ваш персонаж " + esc(me.name) + " лишився за дверима. Розкривати більше нічого, але в наступному вигнанні ви голосуєте як і раніше."}</div>${tableHtml(v, mi)}`;
       dock(`<div class="hint"><span class="spin"></span>Інший гравець розкриває риси</div>`);
       return;
     }
@@ -651,8 +686,9 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       <button role="tab" aria-selected="${S.ui.tab === "table"}" data-tab="table">Стіл</button></div>`;
     let body;
     if (S.ui.tab === "me") {
-      body = (submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>` : revealPicker(me, v.revealed[me.id], N))
-        + `<div class="kicker">Ваше повне досьє (бачите лише ви)</div>` + dossier(me, v.revealed[me.id], { all: true, me: true });
+      body = (submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>`
+        : `<section class="panel amber"><div class="kicker">Позначте ${N} ${risy(N)}, які покажете всім</div><p class="small muted" style="margin:0">Решту можна приховати. Але у фіналі правда все одно вийде назовні.</p></section>`)
+        + myCard(me, v.revealed[me.id], submitted ? 0 : N);
     } else {
       body = tableHtml(v, mi);
     }
@@ -739,31 +775,41 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
     const mi = myIndex(v);
     const me = v.setup.candidates[mi];
     const C = (id) => v.setup.candidates.find((c) => c.id === id);
+    const nm = (c) => c.playerName || c.name;
     const amOut = v.expelled.includes(me.id);
     const kind = key[0]; // v — голосування, w — переголосування, d — вирішує вигнаний
     const mine = (v.players[mi].acts || {})[key];
     const iVote = kind === "d" ? v.decider === mi : !amOut;
-    const options = v.allowed.filter((id) => id !== me.id || kind === "d");
-    const tiedNames = v.allowed.map((id) => `<b>${esc(C(id).playerName)}</b>`).join(", ");
+    const canPick = (id) => iVote && v.allowed.includes(id) && (id !== me.id || kind === "d");
+    const tn = v.allowed.map((id) => `<b>${esc(nm(C(id)))}</b>`);
+    const tiedNames = tn.length > 1 ? tn.slice(0, -1).join(", ") + " і " + tn[tn.length - 1] : tn.join("");
+    const decider = kind === "d" ? v.setup.candidates[v.decider] : null;
     const intro = kind === "v" ? `<h2>Кого не пускаємо?</h2><p class="small muted">Голосування таємне й одночасне: хто за кого — побачите, коли проголосують усі. За себе голосувати не можна.</p>`
       : kind === "w" ? `<h2>Нічия — переголосування</h2><p class="small">Порівну голосів у: ${tiedNames}. Тепер обираємо лише між ними.</p>`
-      : `<h2>Глухий кут</h2><p class="small">Переголосування теж закінчилось нічиєю між ${tiedNames}. Вирішальне слово — за ${esc(v.players[v.decider].name)}, бо ${C(v.setup.candidates[v.decider].id).gender === "f" ? "вона" : "він"} уже за дверима.</p>`;
-    const cards = iVote ? options.map((id) => {
-      const c = C(id), i = v.setup.candidates.indexOf(c);
-      const on = mine === id;
-      return `<button type="button" class="pickcard" data-id="${id}" aria-pressed="${on}"><span class="box">${on ? "✕" : ""}</span><span>${dossierMini(c, v.revealed[id], i === mi)}</span></button>`;
-    }).join("") : "";
+      : v.decider === mi ? `<h2>Вирішуєте ви</h2><p class="small">Голоси розділились порівну між ${tiedNames}. Ви вже за дверима, тому ваш голос вирішальний: оберіть, хто з них залишиться ззовні разом із вами.</p>`
+      : `<h2>Нічия</h2><p class="small">Голоси розділились порівну між ${tiedNames}. Вирішальне слово — за ${esc(nm(decider))}: ${decider.gender === "f" ? "вона" : "він"} уже за дверима.</p>`;
+    // один список кандидатів: картка + кнопка голосу в тих, за кого можна голосувати
+    const list = v.setup.candidates.map((c, i) => {
+      const out = v.expelled.includes(c.id);
+      const pickable = canPick(c.id);
+      const on = mine === c.id;
+      const foot = pickable ? `<button type="button" class="votebtn pickcard" data-id="${c.id}" aria-pressed="${on}">${on ? "✕ Ваш голос: не пускаємо " + esc(nm(c)) : "Не пускаю " + esc(nm(c))}</button>` : "";
+      return dossier(c, v.revealed[c.id], { me: i === mi, expelled: out, foot });
+    });
+    // спершу ті, за кого зараз голосують
+    const order = v.setup.candidates.map((c, i) => i).sort((x, y) => (v.allowed.includes(v.setup.candidates[y].id) ? 1 : 0) - (v.allowed.includes(v.setup.candidates[x].id) ? 1 : 0));
     const voters = kind === "d" ? [v.decider] : v.voters;
-    const status = voters.map((i) => `<div class="vote-line"><span>${esc(v.players[i].name)}${i === mi ? " (ви)" : ""}</span><span class="small ${v.votes && v.votes[i] ? "" : "muted"}">${(kind === "d" ? false : v.votes && v.votes[i]) ? "голос віддано ✓" : "думає…"}</span></div>`).join("");
+    const status = voters.map((i) => `<div class="vote-line"><span>${esc(v.players[i].name)}${i === mi ? " (ви)" : ""}</span><span class="small ${v.votes && v.votes[i] ? "" : "muted"}">${(kind !== "d" && v.votes && v.votes[i]) ? "голос віддано ✓" : "думає…"}</span></div>`).join("");
     $app.innerHTML = `${header(v)}${kind === "v" ? historyBanner(v) : ""}
       <section class="panel amber fade-in"><div class="kicker">${PHASE_NAME[key] || "Голосування"}</div>${intro}</section>
-      ${iVote ? `<section class="stack-sm">${cards}</section>` : `<div class="notice">${kind === "d" ? "Чекаємо на рішення " + esc(v.players[v.decider].name) + "." : "Ви за дверима й не голосуєте. Слухайте й сперечайтеся вголос."}</div>`}
+      ${iVote ? "" : `<div class="notice">${kind === "d" ? "Чекаємо на рішення " + esc(nm(decider)) + "." : "Ви за дверима й не голосуєте. Але якщо голоси розділяться порівну — вирішувати будете ви."}</div>`}
       <section class="panel"><div class="kicker">Голоси</div>${status}</section>
-      ${tableHtml(v, mi)}`;
-    $app.querySelectorAll(".pickcard").forEach((b) => b.onclick = () => { S.ui.vSel = b.dataset.id; act(key, b.dataset.id); });
+      <section class="stack-sm">${order.map((i) => list[i]).join("")}</section>
+      ${bunkerList(v)}`;
+    $app.querySelectorAll(".pickcard").forEach((b) => b.onclick = () => act(key, b.dataset.id));
     dock(!iVote ? `<div class="hint"><span class="spin"></span>Чекаємо</div>`
-      : mine ? `<div class="hint"><span class="spin"></span>Ваш голос: ${esc(C(mine).playerName)}. Можна змінити, поки не проголосували всі.</div>`
-      : `<div class="hint">Торкніться того, кого не пускаєте</div>`);
+      : mine ? `<div class="hint"><span class="spin"></span>Ваш голос: ${esc(nm(C(mine)))}. Можна змінити, поки не проголосували всі.</div>`
+      : `<div class="hint">Натисніть «Не пускаю» під тим, кого не пускаєте</div>`);
   }
 
   function dossierMini(c, revealed, me) {
@@ -771,7 +817,7 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       let t = esc(E.traitText(c, k));
       return k === "prof" ? `<div class="small"><b>${t}</b></div>` : `<div class="small trait-line"><span class="tl">${esc(E.KEY_LABEL[k])}</span>${t}</div>`;
     }).join("");
-    return `<span class="ident" style="margin-bottom:6px">${ava(c, "sm")}<span class="who-wrap"><b style="font-family:var(--font-display);font-size:15px">${esc(c.name)}</b><span class="tagline ${c.isPlayer ? "p" : ""}">${c.isPlayer ? (me ? "це ви · " : "гравець · ") + esc(c.playerName) : "незнайомець"}</span></span></span>${items}`;
+    return `<span class="ident" style="margin-bottom:6px">${ava(c, "sm")}<span class="who-wrap"><b style="font-family:var(--font-display);font-size:15px">${esc(c.isPlayer && c.playerName ? c.playerName : c.name)}</b><span class="tagline ${c.isPlayer ? "p" : ""}">${c.isPlayer ? (me ? "ви · " : "") + "грає за: " + esc(c.name) : "незнайомець"}</span></span></span>${items}`;
   }
 
   function renderFinal(v) {
@@ -863,6 +909,21 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
 
   // ---------- Головний цикл ----------
   let lastKey = null;
+  // Відлік живе окремо від сторінки: оновлюється сам, сторінку під ним не перемальовує
+  function showCountdown() {
+    let el = document.getElementById("countdown");
+    if (!el) {
+      el = document.createElement("div"); el.id = "countdown"; el.className = "count";
+      el.innerHTML = `<div class="kicker">Голоси підраховуються</div><b></b>`;
+      document.body.appendChild(el);
+    }
+    const tick = () => {
+      const ms = S.ui.countUntil - Date.now();
+      if (ms <= 0) { el.remove(); S.ui.countUntil = 0; clearInterval(S.ui.countT); return; }
+      el.querySelector("b").textContent = Math.max(1, Math.ceil(ms / 1200));
+    };
+    clearInterval(S.ui.countT); S.ui.countT = setInterval(tick, 200); tick();
+  }
   function render() {
     try {
       if (!S.mode) return renderHome();
@@ -895,6 +956,29 @@ input.code-input { text-transform: uppercase; letter-spacing: .3em; font-family:
       else if (isVote(v.phase)) renderVote(v);
       else if (v.phase === "final") renderFinal(v);
       if (S.err) $app.insertAdjacentHTML("afterbegin", `<div class="notice err">${esc(S.err)}</div>`);
+      // «Моя картка»: повна картка поверх будь-якого екрана
+      const mc = document.getElementById("mycard");
+      if (mc) mc.onclick = () => { S.ui.cardOpen = true; render(); };
+      if (S.ui.cardOpen && v.versus && myIndex(v) >= 0) {
+        const me = v.setup.candidates[myIndex(v)];
+        $app.insertAdjacentHTML("beforeend", `<div class="sheet" id="sheet"><div class="sheet-in"><div class="phase-head"><h2>Моя картка</h2><button class="btn ghost" id="sheetx">Закрити</button></div>
+          <p class="small muted" style="margin:0">Бачите лише ви. «Відкрито» — те, що вже знають усі.</p>${myCard(me, v.revealed[me.id], 0, true)}</div></div>`);
+        document.getElementById("sheetx").onclick = () => { S.ui.cardOpen = false; render(); };
+        document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") { S.ui.cardOpen = false; render(); } };
+      }
+      // спільний відлік перед результатом голосування: усі телефони показують його одночасно
+      if (v.versus && v.history) {
+        const n = v.history.length;
+        if (S.ui.histSeen === undefined || S.ui.histSeed !== currentSeed()) { S.ui.histSeen = n; S.ui.histSeed = currentSeed(); }
+        if (n > S.ui.histSeen) {
+          S.ui.histSeen = n;
+          const at = v.history[n - 1].at || 0, now = Date.now();
+          let until = at + 3600;
+          if (until - now > 3600) until = now + 3600;
+          if (until > now + 400) S.ui.countUntil = until;
+        }
+        if (S.ui.countUntil && Date.now() < S.ui.countUntil) showCountdown();
+      }
     } catch (e) {
       console.error(e);
       $app.innerHTML = `<div class="notice err">Щось зламалось: ${esc(e.message)}</div>`;
