@@ -130,6 +130,32 @@
     { id: "mallguard", name: ["Охоронець ТЦ", "Охоронниця ТЦ"], main: "sec", tags: { sec: 1 }, min: 20, max: 65, start: 19 },
     { id: "psychic", name: ["Екстрасенс", "Екстрасенска"], main: "psy", tags: {}, min: 25, max: 75, start: 20 },
     { id: "infogypsy", name: ["Інфоциганин", "Інфоциганка"], main: "psy", tags: {}, min: 20, max: 45, start: 19 },
+  // --- 1.1: звичайні й живі професії (від гравців) ---
+    { id: "waiter", name: ["Офіціант", "Офіціантка"], main: "food", tags: { food: 1 }, min: 18, max: 50, start: 17 },
+    { id: "fop", name: ["Приватний підприємець", "Приватна підприємиця"], main: "psy", tags: { psy: 1 }, min: 24, max: 66, start: 22,
+      specs: [{ n: "три кав'ярні й кредит" }, { n: "магазин автозапчастин", tags: { tech: 1 } }, { n: "мережа квіткових кіосків" }] },
+    { id: "barman", name: ["Бармен", "Барменка"], main: "psy", tags: { psy: 1 }, min: 19, max: 50, start: 18 },
+    { id: "jobless", name: ["Безробітний", "Безробітна"], main: "psy", tags: {}, min: 19, max: 65, start: 18,
+      specs: [{ n: "третій рік «шукає себе»" }, { n: "живе з батьками" }] },
+    { id: "single", name: ["Тато-одинак трьох дітей", "Мама-одиначка трьох дітей"], main: "med", tags: { med: 1, psy: 1 }, min: 24, max: 50, start: 22 },
+    { id: "temshik", name: ["Темщик", "Темщиця"], main: "comm", tags: { comm: 1 }, min: 20, max: 50, start: 18,
+      specs: [{ n: "мутить схеми: гроші є, звідки — не питай" }] },
+    { id: "nomad", name: ["Вічний кочівник", "Вічна кочівниця"], main: "wild", tags: { wild: 1, comm: 1 }, min: 20, max: 70, start: 16,
+      specs: [{ n: "живе в таборі з фургонів, торгує й ворожить" }] },
+    { id: "novaposhta", name: ["Оператор «Нової пошти»", "Операторка «Нової пошти»"], main: "trans", tags: { trans: 1 }, min: 18, max: 55, start: 17 },
+    { id: "football", name: ["Футболіст другої ліги", "Футболістка другої ліги"], main: "sec", tags: { sec: 1 }, min: 18, max: 36, start: 17 },
+    { id: "swimmer", name: ["Плавець", "Плавчиня"], main: "wild", tags: { wild: 1 }, min: 18, max: 40, start: 16 },
+    { id: "sales", name: ["Менеджер з продажу", "Менеджерка з продажу"], main: "psy", tags: { psy: 1 }, min: 20, max: 55, start: 19 },
+    { id: "smm", name: ["SMM-ник", "SMM-ниця"], main: "comm", tags: {}, min: 19, max: 40, start: 18 },
+    { id: "musician", name: ["Музикант", "Музикантка"], main: "psy", tags: { psy: 1 }, min: 18, max: 70, start: 16,
+      specs: [{ n: "грає на весіллях" }, { n: "рок-гурт без жодного концерту" }, { n: "скрипаль у філармонії" }] },
+    { id: "artist", name: ["Художник", "Художниця"], main: "psy", tags: { psy: 1 }, min: 19, max: 78, start: 18 },
+    { id: "designer", name: ["Дизайнер", "Дизайнерка"], main: "tech", tags: {}, min: 20, max: 50, start: 19,
+      specs: [{ n: "логотипи за 500 гривень" }, { n: "інтер'єри", tags: { build: 1 } }] },
+    { id: "actor", name: ["Актор", "Акторка"], main: "psy", tags: { psy: 1 }, min: 19, max: 75, start: 18,
+      specs: [{ n: "обласний драмтеатр" }, { n: "масовка в серіалах" }] },
+    { id: "pornactor", name: ["Актор фільмів для дорослих", "Акторка фільмів для дорослих"], main: "psy", tags: { psy: 1 }, min: 19, max: 45, start: 18 },
+    { id: "onlyfans", name: ["Онліфанщик", "Онліфанщиця"], main: "psy", tags: {}, min: 18, max: 40, start: 18 },
   ];
 
   // ---------- Риси ----------
@@ -167,6 +193,11 @@
     { id: "panicatt", t: "Панічні атаки", w: 1, fx: { tags: { sec: -1 } }, risk: ["intruders"] },
     { id: "asperger", t: "Синдром Аспергера: геніальний у деталях, важко з людьми|Синдром Аспергера: геніальна в деталях, важко з людьми", w: 1, fx: { tags: { sci: 1, psy: -1 } } },
     { id: "coffee", t: "Кавова залежність: без кави болить голова", w: 1, fx: {} },
+    { id: "dwarf", t: "Карликовість: зріст 128 см", w: 1, fx: {} },
+    { id: "narco", t: "Нарколепсія: може заснути посеред розмови", w: 1, fx: { tags: { sec: -1, trans: -1 } }, risk: ["injury"] },
+    { id: "hiv", t: "ВІЛ, терапії на пів року", w: 1, fx: { burden: 1 }, vuln: ["sick"] },
+    { id: "tourette", t: "Синдром Туретта: лається в найневдаліший момент", w: 1, fx: { conflict: 0.5 } },
+    { id: "dyslexia", t: "Дислексія: читає по складах", w: 1, fx: { tags: { sci: -1 } } },
   ];
   const HOBBIES = [
     { id: "garden", t: "Городництво", fx: { tags: { food: 1 } } },
@@ -183,10 +214,10 @@
     { id: "wood", t: "Столярство", fx: { tags: { build: 1 } } },
     { id: "moto", t: "Мотоцикли", fx: { tags: { trans: 1 } } },
     { id: "stars", t: "Астрономія, орієнтується по зорях", fx: { tags: { wild: 1 } } },
-    { id: "chemkit", t: "Домашня мініпивоварня", fx: { tags: { sci: 1 } } },
+    { id: "mushrooms", t: "Збирає гриби й знає, які їстівні", fx: { tags: { food: 1 } } },
     { id: "paint", t: "Розфарбовування за номерами", fx: {} },
     { id: "stamps", t: "Колекціонує марки", fx: {} },
-    { id: "games", t: "Відеоігри", fx: {} },
+    { id: "games", t: "Грає в PlayStation ночами", fx: {} },
     { id: "dance", t: "Бальні танці", fx: {} },
     { id: "drones", t: "Пілотує квадрокоптери", fx: { tags: { tech: 1 } } },
     { id: "airsoft", t: "Страйкбол", fx: { tags: { sec: 1 } } },
@@ -204,6 +235,13 @@
     { id: "crypto", t: "Тримає всі заощадження в криптовалюті", fx: {} },
     { id: "tiktokdance", t: "Танці для TikTok", fx: {}, maxAge: 45 },
     { id: "anime", t: "Аніме й косплей", fx: {} },
+    { id: "series", t: "Дивиться серіали запоєм", fx: {} },
+    { id: "airguitar", t: "Грає на уявній гітарі", fx: {} },
+    { id: "coffee", t: "Варить каву в турці, як справжній бариста|Варить каву в турці, як справжня бариста", fx: {} },
+    { id: "pole", t: "Полденс", fx: { tags: { sec: 1 } }, maxAge: 50 },
+    { id: "hotsauce", t: "Тестує найгостріші соуси світу", fx: {} },
+    { id: "horses", t: "Їздить верхи", fx: { tags: { trans: 1 } } },
+    { id: "surf", t: "Серфінг", fx: { tags: { wild: 1 } }, maxAge: 55 },
   ];
   const CHARS = [
     { id: "leader", t: "Природжений лідер", fx: { tags: { psy: 1 } } },
@@ -211,12 +249,12 @@
     { id: "empath", t: "Емпатичний, вміє вислухати|Емпатична, вміє вислухати", fx: { tags: { psy: 1 } } },
     { id: "hard", t: "Працює до останнього", fx: { tags: { build: 1 } } },
     { id: "intro", t: "Інтроверт, тримається осторонь", fx: {} },
-    { id: "optim", t: "Невиправний оптиміст", fx: { tags: { psy: 1 } } },
-    { id: "pedant", t: "Педант і зануда", fx: {} },
+    { id: "optim", t: "Токсичний оптиміст: «все буде добре», навіть коли ні|Токсична оптимістка: «все буде добре», навіть коли ні", fx: { tags: { psy: 1 }, conflict: 0.5 } },
+    { id: "pedant", t: "Душніла: виправляє всіх і в усьому", fx: {} },
     { id: "conflict", t: "Конфліктний|Конфліктна", fx: { conflict: 1 } },
     { id: "selfish", t: "Егоїст|Егоїстка", fx: { conflict: 1 } },
     { id: "panic", t: "Панікує в стресі", fx: { conflict: 1, tags: { sec: -1 } } },
-    { id: "bossy", t: "Командує всіма", fx: { conflict: 1 } },
+    { id: "bossy", t: "Тиран: усі мають робити так, як він скаже|Тиранка: усі мають робити так, як вона скаже", fx: { conflict: 1 } },
     { id: "inventive", t: "Винахідливий, знаходить вихід із будь-чого|Винахідлива, знаходить вихід із будь-чого", fx: { tags: { tech: 1 } } },
     { id: "brave", t: "Сміливий|Смілива", fx: { tags: { sec: 1 } } },
     { id: "caring", t: "Дбайливий, першим помічає, що комусь погано|Дбайлива, першою помічає, що комусь погано", fx: { tags: { med: 1 } } },
@@ -230,14 +268,20 @@
     { id: "liar", t: "Брехун|Брехуха", fx: { tags: { psy: -1 }, conflict: 0.5 } },
     { id: "explosive", t: "Вибуховий, заводиться з пів слова|Вибухова, заводиться з пів слова", fx: { conflict: 1 } },
     { id: "fragile", t: "Розклеюється від найменшого тиску", fx: { tags: { psy: -1 } } },
-    { id: "whiner", t: "Ниє без упину", fx: { conflict: 1 } },
+    { id: "whiner", t: "Вічний песиміст: тихо сумує й чекає найгіршого|Вічна песимістка: тихо сумує й чекає найгіршого", fx: { tags: { psy: -1 } } },
     { id: "greedy", t: "Жадібний, ховає запаси|Жадібна, ховає запаси", fx: { conflict: 1 } },
     { id: "coward", t: "Боягуз|Боягузка", fx: { tags: { sec: -1 } } },
     { id: "sloppy", t: "Неохайний|Неохайна", fx: { burden: 0.5 }, risk: ["sick"] },
-    { id: "manip", t: "Маніпулятор, стравлює людей|Маніпуляторка, стравлює людей", fx: { tags: { psy: -1 }, conflict: 1 } },
+    { id: "manip", t: "Тихий маніпулятор: непомітно стравлює людей|Тиха маніпуляторка: непомітно стравлює людей", fx: { tags: { psy: -1 }, conflict: 1 } },
     { id: "sadist", t: "Садист|Садистка", fx: { conflict: 1.5 } },
     { id: "jealous", t: "Патологічно ревнивий|Патологічно ревнива", fx: { conflict: 1 } },
     { id: "paranoid", t: "Параноїк, усіх підозрює|Параноїчка, усіх підозрює", fx: { conflict: 1 } },
+    { id: "arrogant", t: "Пихатий, вважає себе кращим за всіх|Пихата, вважає себе кращою за всіх", fx: { conflict: 1 } },
+    { id: "infant", t: "Інфантильний: чекає, що хтось вирішить за нього|Інфантильна: чекає, що хтось вирішить за неї", fx: { tags: { build: -1 } } },
+    { id: "knowall", t: "Експерт з усього: впевнено радить, нічого не знаючи|Експертка з усього: впевнено радить, нічого не знаючи", fx: { tags: { sci: -1 }, conflict: 0.5 } },
+    { id: "conform", t: "Конформіст: погоджується з тим, хто сказав останнім|Конформістка: погоджується з тим, хто сказав останнім", fx: {} },
+    { id: "chill", t: "Пофігіст: «та якось буде»|Пофігістка: «та якось буде»", fx: { tags: { psy: 1, build: -1 } } },
+    { id: "helpless", t: "Побутовий інвалід: не вміє навіть зварити яйце", fx: { tags: { food: -1, build: -1 } } },
   ];
   const PHOBIAS = [
     { id: "none", t: "Фобій немає", w: 3 },
@@ -263,12 +307,21 @@
     { id: "sleepdeath", t: "Боїться заснути й не прокинутися", fx: {} },
     { id: "clowns", t: "Боїться клоунів", fx: {} },
     { id: "birds", t: "Боїться птахів", fx: {} },
-    { id: "respons", t: "Боїться відповідальності: нічого не вирішує сам|Боїться відповідальності: нічого не вирішує сама", fx: { tags: { psy: -1 } }, notProf: ["deputy"] },
+    { id: "respons", t: "Боїться приймати рішення й помилитися: нічого не вирішує сам|Боїться приймати рішення й помилитися: нічого не вирішує сама", fx: { tags: { psy: -1 } }, notProf: ["deputy"] },
     { id: "weapons", t: "Боїться зброї", fx: { tags: { sec: -1 } }, notMain: ["sec"] },
     { id: "ratsph", t: "Боїться щурів", fx: {} },
     { id: "coldph", t: "Боїться холоду", fx: { tags: { wild: -1 } }, risk: ["cold"] },
+    { id: "hypochon", t: "Іпохондрія: щодня знаходить у себе нову хворобу", fx: { conflict: 0.5 } },
+    { id: "stupid", t: "Боїться здатися дурним: мовчить, навіть коли знає відповідь", fx: {} },
+    { id: "trypo", t: "Трипофобія: нудить від дрібних дірочок", fx: {} },
+    { id: "geronto", t: "Боїться старих людей", fx: {} },
+    { id: "emeto", t: "Еметофобія: панікує від нудоти й блювання", fx: { tags: { med: -1 } }, notMain: ["med"] },
+    { id: "rusoph", t: "Русофобія: вроджена, не лікується", fx: {} },
+    { id: "confl", t: "Боїться конфліктів: погоджується на все", fx: {} },
+    { id: "aging", t: "Боїться постаріти й стати безпорадним|Боїться постаріти й стати безпорадною", fx: {} },
   ];
   const SECRETS = [
+    { id: "accent", t: "Синдром іноземного акценту: говорить з густим італійським акцентом, хоча ніколи не був за кордоном|Синдром іноземного акценту: говорить з густим італійським акцентом, хоча ніколи не була за кордоном", fx: {} },
     { id: "nodegree", t: "Насправді не має диплома — вилетів з четвертого курсу|Насправді не має диплома — вилетіла з четвертого курсу", fx: { mainDelta: -2 }, needDegree: true },
     { id: "army", t: "Колишній розвідник, служив у зоні бойових дій|Колишня розвідниця, служила в зоні бойових дій", fx: { tags: { sec: 2, wild: 1 } }, minAge: 23, notProf: ["soldier"] },
     { id: "pills", t: "Таємно сидить на антидепресантах, запасу на місяць", fx: { conflict: 1 } },
@@ -1205,7 +1258,8 @@
       use: "Мішок консервів, який {приніс|принесла} {n}, розтягнув запаси.", gone: "Консерви з рюкзака давно з'їли." },
     { id: "vodka", kind: "two", t: "Ящик горілки", help: { lethal: ["injury", "cold"], v: 1 }, fx: { conflict: 0.5 },
       use: "Горілка, яку {приніс|принесла} {n}, пішла на знезараження й зігрівання." },
-    { id: "cat", kind: "two", t: "Кіт у переносці", help: { lethal: ["fight"], v: 1 }, harm: { lethal: ["hunger"], v: 0.5 },
+    { id: "cat", kind: "two", t: "Кіт у переносці", help: { lethal: ["fight"], ids: ["zb2"], v: 1 }, harm: { lethal: ["hunger"], v: 0.5 }, counters: ["rats"],
+      useIds: { zb2: "Кіт, якого {приніс|принесла} {n}, за тиждень переловив щурів у коморі." }, counterText: "Щурів у коморі взяв на себе кіт, якого {приніс|принесла} {n}.",
       use: "Кіт, якого {приніс|принесла} {n}, ходив від одного до іншого, і злість якось відступала.", hurt: "Кіт теж хотів їсти." },
     { id: "pistol", kind: "two", t: "Пістолет без дозволу", help: { lethal: ["intruders"], v: 1 }, fx: { conflict: 0.5 }, notProf: ["police", "soldier", "mallguard"],
       use: "Пістолет, який {приніс|принесла} {n}, виявився дуже доречним." },
@@ -1225,6 +1279,19 @@
     { id: "bags", kind: "junk", t: "Пакет із пакетами" },
     { id: "album", kind: "junk", t: "Фотоальбом з дитинства" },
     { id: "powerbank", kind: "junk", t: "Розряджений повербанк на 20 000 мА·год" },
+    { id: "condoms", kind: "use", t: "Пачка презервативів", help: { ids: ["h3", "ac2", "f3", "v6"], v: 1 },
+      use: "Презервативи, які {приніс|принесла} {n}, стали флягами: в кожен влазило по два літри чистої води." },
+    { id: "extinguisher", kind: "use", t: "Вогнегасник", help: { ids: ["f6", "h7"], v: 2, once: true },
+      use: "Вогнегасник, який {приніс|принесла} {n}, збив полум'я, поки воно не пішло далі.", gone: "Вогнегасник уже використали раніше." },
+    { id: "salo", kind: "use", t: "Сало в газеті", help: { lethal: ["hunger"], v: 1, once: true }, pref: ["food"],
+      use: "Сало в газеті, яке {приніс|принесла} {n}, різали по тонкій скибочці на день.", gone: "Сало давно з'їли." },
+    { id: "karaoke", kind: "two", t: "Караоке-мікрофон з колонкою й підсвіткою", help: { lethal: ["fight"], v: 0.75 }, harm: { lethal: ["intruders"], v: 0.5 },
+      use: "Караоке, яке {приніс|принесла} {n}, рятувало вечори: важко сваритися, коли хтось фальшиво співає Скрябіна.", hurt: "Музику з бункера було чутно здалеку." },
+    { id: "cosmetics", kind: "junk", t: "Косметичка" },
+    { id: "mannequin", kind: "junk", t: "Голова манекена з довгим волоссям" },
+    { id: "hamster", kind: "junk", t: "Опудало хом'ячка" },
+    { id: "shrek", kind: "junk", t: "Фігурка Шрека" },
+    { id: "perfume", kind: "junk", t: "Флакон дорогих парфумів" },
   ];
   const BAG_KIND_W = { use: 0.5, two: 0.25, junk: 0.25 };
 
@@ -1276,6 +1343,21 @@
     { id: "f6", t: "Вісім років прожив в одній кімнаті гуртожитку|Вісім років прожила в одній кімнаті гуртожитку" },
     { id: "f7", t: "Тричі бачив північне сяйво|Тричі бачила північне сяйво" },
     { id: "f8", t: "Має хату в селі, де не був уже десять років|Має хату в селі, де не була вже десять років" },
+    { id: "g1", t: "Два роки прожив у москві. Шкодує досі|Два роки прожила в москві. Шкодує досі" },
+    { id: "g2", t: "Знімався у «Фабриці зірок»|Знімалася у «Фабриці зірок»" },
+    { id: "g3", t: "Має величезне татуювання з ім'ям колишньої на видному місці|Має величезне татуювання з ім'ям колишнього на видному місці" },
+    { id: "g4", t: "Пише хейтерські коментарі на YouTube" },
+    { id: "g5", t: "Колишніх у нього рівно сто. Рахував|Колишніх у неї рівно сто. Рахувала" },
+    { id: "g6", t: "Свідок Єгови: досі ходить по квартирах" },
+    { id: "g7", t: "Годинами дивиться відео міст, зняті з дрона" },
+    { id: "g8", t: "У школі мав прізвисько «Вонючка»|У школі мала прізвисько «Вонючка»" },
+    { id: "g9", t: "Має довічну заборону на в'їзд у США" },
+    { id: "g10", t: "Був президентом школи|Була президенткою школи" },
+    { id: "g11", t: "Був сусідом Вєрки Сердючки|Була сусідкою Вєрки Сердючки" },
+    { id: "g12", t: "Має шість пальців на одній нозі" },
+    { id: "g13", t: "Картавить і дуже цього соромиться" },
+    { id: "g14", t: "Однокласник тепер міністр і не відповідає на дзвінки" },
+    { id: "g15", t: "Тримає п'ятьох золотистих ретриверів" },
     { id: "rat", t: "На районі його звуть «Щурячий король». Чому — не пам'ятає вже ніхто, включно з ним|На районі її звуть «Щуряча королева». Чому — не пам'ятає вже ніхто, включно з нею" },
   ];
 
@@ -1358,7 +1440,12 @@
     const exp = Math.max(0, age - prof.start - int(r, 0, 4));
     const spec = prof.specs ? pick(r, prof.specs) : null;
     const ctx = { age, gender, prof };
-    const avail = (key) => POOLS[key]().filter((x) => okFor(x, ctx) && !used[key].has(x.id));
+    const avoid = opts.avoid || new Set();
+    const avail = (key) => {
+      const all = POOLS[key]().filter((x) => okFor(x, ctx) && !used[key].has(x.id));
+      const fresh = all.filter((x) => !avoid.has(key + ":" + x.id));
+      return fresh.length >= 4 ? fresh : all;
+    };
     let best = null;
     // Сила плюсів і мінусів, а не лише їхня кількість: слабкій професії — сильніші плюси
     const profPower = Object.values(prof.tags).reduce((a, b) => a + b, 0);
@@ -1512,10 +1599,11 @@
   // Гарантуємо, що правильна відповідь існує: якщо в партії гинуть усі можливі склади, генеруємо її заново
   // scenarioId — якщо гра вже обрала сценарій (щоб не повторювати зіграні); інакше випадковий за зерном
   // total — скільки кандидатів біля дверей (решту до гравців доповнюють незнайомці); у грі вчотирьох — лише гравці
-  function setupGame(seed, players, scenarioId, total) {
+  // avoid — те, що випадало в останніх партіях ("prof:surgeon", "health:asthma"…): не повторюємо
+  function setupGame(seed, players, scenarioId, total, avoid) {
     let setup = null;
     for (let k = 0; k < 12; k++) {
-      setup = setupGameRaw(seed, players, k, scenarioId, total);
+      setup = setupGameRaw(seed, players, k, scenarioId, total, avoid);
       if (bestTeam(setup).verdict !== "dead") break;
     }
     return setup;
@@ -1526,7 +1614,8 @@
     const fresh = SCENARIOS.filter((x) => !(played || []).includes(x.id));
     return pick(r, fresh.length ? fresh : SCENARIOS).id;
   }
-  function setupGameRaw(seed, players, k, scenarioId, total) {
+  function setupGameRaw(seed, players, k, scenarioId, total, avoidList) {
+    const avoid = new Set(avoidList || []);
     const r = rng("setup:" + seed + (k ? ":" + k : ""));
     const scenario = (scenarioId && byId(SCENARIOS, scenarioId)) || pick(r, SCENARIOS);
     const needed = new Set(Object.keys(scenario.afterNeeds));
@@ -1534,19 +1623,20 @@
     const usedProf = new Set();
     const used = { health: new Set(), hobby: new Set(), char: new Set(), phobia: new Set(), secret: new Set(), bag: new Set(), fact: new Set() };
     const drawProf = (preferNeeded) => {
-      const pool = PROFESSIONS.filter((p) => !usedProf.has(p.id) && (!preferNeeded || needed.has(p.main)));
-      const p = pick(r, pool.length ? pool : PROFESSIONS.filter((x) => !usedProf.has(x.id)));
+      const fresh = (arr) => { const f = arr.filter((p) => !avoid.has("prof:" + p.id)); return f.length >= 3 ? f : arr; };
+      const pool = fresh(PROFESSIONS.filter((p) => !usedProf.has(p.id) && (!preferNeeded || needed.has(p.main))));
+      const p = pick(r, pool.length ? pool : fresh(PROFESSIONS.filter((x) => !usedProf.has(x.id))));
       usedProf.add(p.id);
       return p;
     };
     const candidates = [];
     // Персонажів гравців теж генерує гра: ім'я, стать, вік. Ім'я гравця лише підписує, хто за кого грає.
     players.forEach((p, i) => {
-      const c = makeCharacter(r, drawProf(false), { id: "p" + i, pid: p.pid, isPlayer: true, used });
+      const c = makeCharacter(r, drawProf(false), { id: "p" + i, pid: p.pid, isPlayer: true, used, avoid });
       c.playerName = p.name;
       candidates.push(c);
     });
-    for (let i = players.length; i < (total || 5); i++) candidates.push(makeCharacter(r, drawProf(r() < NPC_RELEVANT), { id: "n" + i, used }));
+    for (let i = players.length; i < (total || 5); i++) candidates.push(makeCharacter(r, drawProf(r() < NPC_RELEVANT), { id: "n" + i, used, avoid }));
     const usedNames = new Set();
     for (const c of candidates) {
       let guard = 0;
@@ -1640,7 +1730,7 @@
       for (const k in (b.fx.diff || {})) (cardDiff[k] = cardDiff[k] || []).push({ text: b.t, v: b.fx.diff[k] });
       if (b.fx.stab) { stability += b.fx.stab; stabNotes.push({ text: b.t, v: b.fx.stab }); }
       if (b.fx.help) cardHelp.push({ text: b.t, h: b.fx.help });
-      if (b.fx.harm) cardHarm.push({ text: b.t, h: b.fx.harm });
+      if (b.fx.harm) cardHarm.push({ text: b.t, h: b.fx.harm, id: b.id });
     }
 
     const steps = [];
@@ -1673,7 +1763,12 @@
         // таємниці, небезпечні для всіх (носій вірусу, за ним полюють бандити)
         if (alive.has(m.id)) for (const it of traitsOf(m)) if (it.fx && it.fx.harm && it.fx.harm.lethal.includes(th.lethal)) mods.push({ v: it.fx.harm.v, who: m.id, kind: "trait", trait: it.id });
       }
-      for (const c of cardHarm) if (c.h.lethal.includes(th.lethal)) mods.push({ v: c.h.v, kind: "card", text: c.text });
+      for (const c of cardHarm) if (c.h.lethal.includes(th.lethal)) {
+        // очевидна протидія: кіт проти щурів тощо
+        const ctr = members.find((m) => alive.has(m.id) && bagOf(m) && (bagOf(m).counters || []).includes(c.id));
+        if (ctr) mods.push({ v: 0, kind: "counter", who: ctr.id, item: bagOf(ctr).id });
+        else mods.push({ v: c.h.v, kind: "card", text: c.text });
+      }
       const fewer = th.lethal === "hunger" && alive.size < members.length;
       const headScale = fewer ? alive.size / members.length : 1;
       const diff = Math.max(fewer ? 0.5 : 1, (th.diff + DIFF_EXTRA) * (members.length / 3) * headScale + mods.reduce((s, x) => s + x.v, 0));
@@ -2153,10 +2248,11 @@
       const traitB = s.bonus.filter((b) => b.who && b.trait);
       itemB.forEach((b) => { const c = C(b.who); deeds[c.id].push(gv(c, "приніс ", "принесла ") + lc(byId(BAGS, b.item).t)); });
       const traitLine = (b) => { const it = traitsOf(C(b.who)).find((x) => x.id === b.trait); return it && it.use ? gx(it.use, C(b.who)) : ""; };
-      const itemTxt = itemB.map((b) => { const it = byId(BAGS, b.item); return it.use ? gx(it.use, C(b.who)) : ""; }).concat(traitB.map(traitLine)).filter(Boolean).join(" ");
+      const itemTxt = itemB.map((b) => { const it = byId(BAGS, b.item); const u = (it.useIds && it.useIds[s.id]) || it.use; return u ? gx(u, C(b.who)) : ""; }).concat(traitB.map(traitLine)).filter(Boolean).join(" ");
       const card = (cardB.length ? pick(r, [" Допомогло й обладнання бункера: ", " Знадобилось і те, що було в бункері: ", " Виручило й те, що в бункері: "]) + Array.from(new Set(cardB.map((b) => lc(b.text)))).join(", ") + "." : "") + (itemTxt ? " " + itemTxt : "");
       (s.gone || []).forEach((id) => { const it = byId(BAGS, C(id).bag); if (it.gone) lines.push(it.gone); });
       s.mods.filter((m) => m.kind === "bag").forEach((m) => { const it = byId(BAGS, m.item); if (it.hurt) lines.push(it.hurt); });
+      s.mods.filter((m) => m.kind === "counter").forEach((m) => { const it = byId(BAGS, m.item); if (it.counterText) lines.push(gx(it.counterText, C(m.who))); });
       s.mods.filter((m) => m.kind === "trait").forEach((m) => { const it = traitsOf(C(m.who)).find((x) => x.id === m.trait); if (it && it.hurt) lines.push(gx(it.hurt, C(m.who))); });
       const badCards = Array.from(new Set(s.mods.filter((m) => m.kind === "card").map((m) => lc(m.text))));
       if (badCards.length) lines.push(pick(r, ["Не допомагало й те, що в бункері: ", "Сам бункер теж не допомагав: ", "А тут ще й бункер підводив: ", "Становище погіршувало й те, що в бункері: "]) + badCards.join(", ") + ".");
@@ -2397,7 +2493,7 @@
   function derive(game, playerDocs) {
     const players = playerDocs.slice().sort((a, b) => (a.joinedAt - b.joinedAt) || (a.pid < b.pid ? -1 : 1)).slice(0, 2);
     if (players.length < 2) return { phase: "lobby", players };
-    const setup = setupGame(game.seed, players.map((p) => ({ pid: p.pid, name: p.name })), game.scenario);
+    const setup = setupGame(game.seed, players.map((p) => ({ pid: p.pid, name: p.name })), game.scenario, undefined, game.avoid);
     const acts = players.map((p) => p.acts || {});
     const revealed = {};
     setup.candidates.forEach((c) => (revealed[c.id] = OPEN_KEYS.slice()));
@@ -2446,7 +2542,7 @@
   function derive4(game, playerDocs) {
     const players = playerDocs.slice().sort((a, b) => (a.joinedAt - b.joinedAt) || (a.pid < b.pid ? -1 : 1)).slice(0, VS_PLAYERS);
     if (players.length < VS_PLAYERS) return { phase: "lobby", players, need: VS_PLAYERS, versus: true };
-    const setup = setupGame(game.seed, players.map((p) => ({ pid: p.pid, name: p.name })), game.scenario, VS_PLAYERS);
+    const setup = setupGame(game.seed, players.map((p) => ({ pid: p.pid, name: p.name })), game.scenario, VS_PLAYERS, game.avoid);
     const acts = players.map((p) => p.acts || {});
     const ids = setup.candidates.map((c) => c.id);
     const revealed = {};

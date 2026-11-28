@@ -227,10 +227,10 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
 <div class="app" id="app"></div>
 <div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
 
-<script src="config.js?v=2026-11-28d"></script>
-<script src="net.js?v=2026-11-28d"></script>
-<script src="engine.js?v=2026-11-28d"></script>
-<script src="portrait.js?v=2026-11-28d"></script>
+<script src="config.js?v=2026-11-28e"></script>
+<script src="net.js?v=2026-11-28e"></script>
+<script src="engine.js?v=2026-11-28e"></script>
+<script src="portrait.js?v=2026-11-28e"></script>
 <script>
 (function () {
   "use strict";
@@ -335,14 +335,14 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   // Версія сторінки: у кого стара — гра попросить оновити (інакше телефони рахують по-різному)
-  const APP_VER = "2026-11-28d";
+  const APP_VER = "2026-11-28e";
   const outdated = (ver) => !ver || ver < APP_VER;
   async function createRoom() {
     if (!saveIdentity()) return;
     S.err = null;
     const code = randId(4);
     try {
-      await S.db.doc("games/" + code).set({ seed: randId(12), scenario: nextScenario(), createdAt: Date.now(), round: 1, mode: "versus4", ver: APP_VER });
+      await S.db.doc("games/" + code).set({ seed: randId(12), scenario: nextScenario(), createdAt: Date.now(), round: 1, mode: "versus4", ver: APP_VER, avoid: buildAvoid() });
     } catch (e) { handleWriteErr(e); return; }
     S.mode = "online"; S.code = code; ls.set("bunker.code", code);
     S.game = { seed: null };
@@ -371,7 +371,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
   async function newRoundOnline() {
     const seed = randId(12);
-    try { await S.db.doc("games/" + S.code).set({ seed, scenario: nextScenario(), createdAt: Date.now(), round: (S.game.round || 1) + 1, mode: "versus4", ver: APP_VER }); }
+    try { await S.db.doc("games/" + S.code).set({ seed, scenario: nextScenario(), createdAt: Date.now(), round: (S.game.round || 1) + 1, mode: "versus4", ver: APP_VER, avoid: buildAvoid() }); }
     catch (e) { handleWriteErr(e); }
   }
   // телефон прокинувся (повернулись у Safari) — перепідключаємось до кімнати, щоб не застрягнути на старому стані
@@ -394,6 +394,22 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   // ---------- Режим одного телефона ----------
+  // Пам'ять останніх партій на цьому телефоні: професії — 5 партій, решта рис — 3 партії, щоб не повторювались
+  const KEYS_MEM = ["health", "hobby", "char", "phobia", "secret", "bag", "fact"];
+  function seenGames() { try { return JSON.parse(ls.get("bunker.seen") || "[]"); } catch (e) { return []; } }
+  function buildAvoid() {
+    const g = seenGames(), out = [];
+    g.slice(-5).forEach((x) => x.items.filter((i) => i.startsWith("prof:")).forEach((i) => out.push(i)));
+    g.slice(-3).forEach((x) => x.items.filter((i) => !i.startsWith("prof:")).forEach((i) => out.push(i)));
+    return out;
+  }
+  function rememberGame(v) {
+    const seed = currentSeed(); if (!seed || !v.setup) return;
+    const g = seenGames(); if (g.some((x) => x.seed === seed)) return;
+    const items = [];
+    v.setup.candidates.forEach((c) => { items.push("prof:" + c.profId); KEYS_MEM.forEach((k) => items.push(k + ":" + c[k])); });
+    g.push({ seed, items }); ls.set("bunker.seen", JSON.stringify(g.slice(-6)));
+  }
   function startLocal() {
     const n0 = (document.getElementById("lname0").value || "").trim();
     const n1 = (document.getElementById("lname1").value || "").trim();
@@ -401,7 +417,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     S.err = null;
     S.mode = "local";
     S.local = {
-      game: { seed: randId(12), scenario: nextScenario(), round: 1 },
+      game: { seed: randId(12), scenario: nextScenario(), round: 1, avoid: buildAvoid() },
       players: [
         { pid: "L0", name: n0, joinedAt: 1, acts: {} },
         { pid: "L1", name: n1, joinedAt: 2, acts: {} },
@@ -835,6 +851,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   function renderFinal(v) {
+    rememberGame(v);
     const R = v.result, ST = v.story;
     const sc = E.byId(E.SCENARIOS, v.setup.scenarioId);
     const V = E.VERDICTS[R.verdict];
@@ -907,7 +924,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     document.getElementById("again").onclick = () => {
       resetUi();
       if (S.mode === "local") {
-        S.local.game = { seed: randId(12), scenario: nextScenario(), round: (S.local.game.round || 1) + 1 };
+        S.local.game = { seed: randId(12), scenario: nextScenario(), round: (S.local.game.round || 1) + 1, avoid: buildAvoid() };
         S.local.players.forEach((p) => (p.acts = {}));
         render(); window.scrollTo(0, 0);
       } else newRoundOnline();
