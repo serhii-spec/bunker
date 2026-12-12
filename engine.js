@@ -2710,8 +2710,8 @@
           : c.name + " " + gv(c, "мав", "мала") + " неприємну таємницю: " + what + ". Цього разу вам пощастило: вона так і не далася взнаки.";
       }).filter(Boolean)[0];
       const lost = R.survivors.length < BRq.survivors.length;
-      let text = "Найкращий склад був би: " + joinNames(best.ids.map((id) => C(id).name)) + ". "
-        + (best.verdict === R.verdict ? "З ним теж «" + VERDICTS[best.verdict].t + "», але " + (lost ? "без втрат." : "легше.") : "З ним — «" + VERDICTS[best.verdict].t + "».")
+      let text = "Краще бункер вижив би з такими людьми: " + joinNames(best.ids.map((id) => C(id).name)) + ". "
+        + (best.verdict === R.verdict ? "З ними теж «" + VERDICTS[best.verdict].t + "», але " + (lost ? "без втрат." : "легше.") : "З ними — «" + VERDICTS[best.verdict].t + "».")
         + (best.verdict !== "colony" ? " Колонію в цій партії не збудувала б жодна пара." : "");
       text += " Ключова помилка: за дверима " + (missedPeople.length > 1 ? "лишилися " : gv(missedPeople[0], "лишився ", "лишилася ")) + joinNames(missedPeople.map((c) => c.name + " (" + profName(c) + ")")) + ".";
       text += " " + capitalize(why.join(". ")) + ".";
@@ -2903,24 +2903,41 @@
       const v1 = tally("v" + round, left);
       if (!v1.done) return { ...base, phase: "v" + round, round, allowed: left, votes: v1.votes, voters: v1.voters };
       let tied = top(v1.votes), out = null, how = "vote", v2 = null, dead = null;
-      if (tied.length === 1) out = tied[0];
-      else if (expelled.length) {
-        // нічия, коли вже є вигнаний: одразу вирішує він (живих троє — переголосування нічого б не дало)
-        const di = ids.indexOf(expelled[0]);
-        const d = acts[di]["d" + round];
-        if (!(d && tied.includes(d))) return { ...base, phase: "d" + round, round, allowed: tied, decider: di, first: v1.votes };
-        out = d; how = "dead"; dead = di;
-      } else {
-        v2 = tally("w" + round, tied);
-        if (!v2.done) return { ...base, phase: "w" + round, round, allowed: tied, votes: v2.votes, voters: v2.voters, first: v1.votes };
-        const t2 = top(v2.votes);
-        if (t2.length === 1) { out = t2[0]; how = "revote"; }
-        else { out = pick(rng("lot:" + game.seed + ":" + round), t2); how = "lot"; tied = t2; }
-      }
+      if (tied.length > 1) {
+        // нічия → «раунд правди»: кожен живий відкриває ще одну рису, і переголосовують усі (без жеребу)
+        const tk = "t" + round;
+        const needT = alive().filter((i) => {
+          const c = setup.candidates[i];
+          const hiddenLeft = HIDDEN_KEYS.some((k) => !revealed[c.id].includes(k));
+          return hiddenLeft && !(Array.isArray(acts[i][tk]) && acts[i][tk].length === 1);
+        });
+        if (needT.length) return { ...base, phase: tk, round, reveals: 1, waiting: needT, tied, first: v1.votes };
+        alive().forEach((i) => {
+          const c = setup.candidates[i];
+          const ks = (acts[i][tk] || []).filter((k) => HIDDEN_KEYS.includes(k) && !revealed[c.id].includes(k)).slice(0, 1);
+          revealed[c.id] = revealed[c.id].concat(ks);
+        });
+        // переголосування серед усіх; у 1-му раунді — доки не домовляться, у 2-му — далі вирішує вигнаний
+        for (let k = 1; ; k++) {
+          const key = "w" + round + (k > 1 ? "_" + k : "");
+          v2 = tally(key, left);
+          if (!v2.done) return { ...base, phase: "w" + round, voteKey: key, attempt: k, round, allowed: left, votes: v2.votes, voters: v2.voters, first: v1.votes, tied };
+          const t2 = top(v2.votes);
+          if (t2.length === 1) { out = t2[0]; how = "truth"; break; }
+          tied = t2;
+          if (expelled.length) {
+            const di = ids.indexOf(expelled[0]);
+            const d = acts[di]["d" + round];
+            if (!(d && t2.includes(d))) return { ...base, phase: "d" + round, round, allowed: t2, decider: di, first: v2.votes };
+            out = d; how = "dead"; dead = di; break;
+          }
+        }
+      } else out = tied[0];
       expelled.push(out);
       // коли саме з'явився вирішальний голос — щоб усі телефони показали результат одночасно
       let at = 0;
-      for (const a of acts) for (const k of ["v", "w", "d"]) at = Math.max(at, a[k + round + "@"] || 0);
+      const re = new RegExp("^[vwd]" + round + "(_\\d+)?@$");
+      for (const a of acts) for (const k in a) if (re.test(k)) at = Math.max(at, a[k] || 0);
       history.push({ round, out, how, votes: v1.votes, revotes: v2 ? v2.votes : null, tied: tied.length > 1 ? tied : null, decider: dead, at });
     }
     const chosen = ids.filter((id) => !expelled.includes(id));

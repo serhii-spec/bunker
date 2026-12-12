@@ -227,10 +227,10 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
 <div class="app" id="app"></div>
 <div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
 
-<script src="config.js?v=2026-12-12a"></script>
-<script src="net.js?v=2026-12-12a"></script>
-<script src="engine.js?v=2026-12-12a"></script>
-<script src="portrait.js?v=2026-12-12a"></script>
+<script src="config.js?v=2026-12-12b"></script>
+<script src="net.js?v=2026-12-12b"></script>
+<script src="engine.js?v=2026-12-12b"></script>
+<script src="portrait.js?v=2026-12-12b"></script>
 <script>
 (function () {
   "use strict";
@@ -335,7 +335,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   }
 
   // Версія сторінки: у кого стара — гра попросить оновити (інакше телефони рахують по-різному)
-  const APP_VER = "2026-12-12a";
+  const APP_VER = "2026-12-12b";
   const outdated = (ver) => !ver || ver < APP_VER;
   async function createRoom() {
     if (!saveIdentity()) return;
@@ -454,16 +454,16 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
   const PHASES_CO = ["intro", "r1", "x1", "r2", "x2", "r3", "x3", "final"];
   const PHASES_VS = ["intro", "r1", "v1", "r2", "v2", "final"];
   const PHASE_NAME = { lobby: "Збір", intro: "Брифінг", r1: "Раунд 1", x1: "Перше вигнання", r2: "Раунд 2", x2: "Друге вигнання", r3: "Раунд 3", x3: "Останнє вигнання", final: "Фінал",
-    v1: "Перше голосування", w1: "Переголосування", d1: "Вирішує вигнаний", v2: "Останнє голосування", w2: "Переголосування", d2: "Вирішує вигнаний" };
+    v1: "Перше голосування", t1: "Раунд правди", w1: "Переголосування", d1: "Вирішує вигнаний", v2: "Останнє голосування", t2: "Раунд правди", w2: "Переголосування", d2: "Вирішує вигнаний" };
   const isVote = (p) => /^[vwd]\d$/.test(p);
-  const isRound = (p) => /^r\d$/.test(p);
+  const isRound = (p) => /^[rt]\d$/.test(p);
   const isExpel = (p) => /^x\d$/.test(p);
   const risy = (n) => (n === 1 ? "рису" : "риси");
 
   function header(v) {
     const ph = v ? v.phase : null;
     const PHASES = v && v.versus ? PHASES_VS : PHASES_CO;
-    const idx = PHASES.indexOf(ph && isVote(ph) ? "v" + ph.slice(1) : ph);
+    const idx = PHASES.indexOf(ph && (isVote(ph) || (v.versus && /^t\d$/.test(ph))) ? "v" + ph.slice(1) : ph);
     const steps = PHASES.map((p, i) => `<span class="${i < idx ? "done" : i === idx ? "now" : ""}"></span>`).join("");
     const canCard = v && v.versus && v.setup && ph !== "lobby" && myIndex(v) >= 0;
     const qbar = canCard ? `<div class="qbar"><button type="button" class="mycard-btn" data-sheet="card">Моя картка</button><button type="button" class="mycard-btn" data-sheet="scen">Сценарій</button><button type="button" class="mycard-btn" data-sheet="table">Стіл</button></div>` : "";
@@ -713,8 +713,9 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     let body;
     if (v.versus) {
       // вчотирьох: без вкладок — сценарій і стіл є в кнопках угорі
-      body = submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>` + tableHtml(v, mi)
-        : `<section class="panel amber"><div class="kicker">Позначте ${N} ${risy(N)}, які покажете всім</div><p class="small muted" style="margin:0">Решту можна приховати. Але у фіналі правда все одно вийде назовні.</p></section>` + myCard(me, v.revealed[me.id], N);
+      const truth = roundKey[0] === "t" ? `<section class="panel amber fade-in"><div class="kicker">Нічия · раунд правди</div><h2>Порівну голосів</h2><p class="small">У ${(v.tied || []).map((id) => "<b>" + esc((v.setup.candidates.find((c) => c.id === id) || {}).playerName || "") + "</b>").join(" і ")}. Кожен відкриває ще одну рису, обговорюєте — і переголосування за будь-кого.</p></section>` : "";
+      body = truth + (submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>` + tableHtml(v, mi)
+        : `<section class="panel amber"><div class="kicker">Позначте ${N} ${risy(N)}, які покажете всім</div><p class="small muted" style="margin:0">Решту можна приховати. Але у фіналі правда все одно вийде назовні.</p></section>` + myCard(me, v.revealed[me.id], N));
     } else if (S.ui.tab === "me") {
       body = (submitted ? `<div class="notice">Ви розкрили: ${myActs[roundKey].map((k) => E.KEY_LABEL[k]).join(", ")}. Чекаємо на інших.</div>`
         : `<section class="panel amber"><div class="kicker">Позначте ${N} ${risy(N)}, які покажете всім</div><p class="small muted" style="margin:0">Решту можна приховати. Але у фіналі правда все одно вийде назовні.</p></section>`)
@@ -794,14 +795,14 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     const pn = (i) => esc(v.players[i].name);
     const out = C(h.out);
     const lines = (votes) => Object.keys(votes).map((i) => `<div class="vote-line"><span>${pn(+i)}</span><span class="small">→ ${esc(C(votes[i]).playerName)}</span></div>`).join("");
-    const how = { vote: "", revote: " після переголосування", lot: " — нічию вирішив жереб", dead: " — нічию вирішив " + (h.decider != null ? pn(h.decider) : "вигнаний") };
+    const how = { vote: "", truth: " після раунду правди", revote: " після переголосування", lot: " — нічию вирішив жереб", dead: " — нічию вирішив " + (h.decider != null ? pn(h.decider) : "вигнаний") };
     return `<section class="panel amber fade-in"><div class="kicker">Раунд ${h.round} · підсумок</div>
       <p><b>${esc(out.playerName)}</b> (${esc(out.name)}) ${out.gender === "f" ? "лишається" : "лишається"} за дверима${how[h.how]}.</p>
       <details class="small"><summary class="muted">Хто як голосував</summary>${lines(h.votes)}${h.revotes ? `<div class="kicker" style="margin-top:8px">Переголосування</div>${lines(h.revotes)}` : ""}</details></section>`;
   }
 
   function renderVote(v) {
-    const key = v.phase; // v1 | w1 | d2 …
+    const key = v.voteKey || v.phase; // v1 | w1 | w1_2 | d2 …
     const mi = myIndex(v);
     const me = v.setup.candidates[mi];
     const C = (id) => v.setup.candidates.find((c) => c.id === id);
@@ -815,7 +816,8 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     const tiedNames = tn.length > 1 ? tn.slice(0, -1).join(", ") + " і " + tn[tn.length - 1] : tn.join("");
     const decider = kind === "d" ? v.setup.candidates[v.decider] : null;
     const intro = kind === "v" ? `<h2>Кого не пускаємо?</h2><p class="small muted">Голосування таємне й одночасне: хто за кого — побачите, коли проголосують усі. За себе голосувати не можна.</p>`
-      : kind === "w" ? `<h2>Нічия — переголосування</h2><p class="small">Порівну голосів у: ${tiedNames}. Тепер обираємо лише між ними.</p>`
+      : kind === "w" ? (v.attempt > 1 ? `<h2>Знову порівну</h2><p class="small">Домовтеся вголос і голосуйте ще раз. Можна за будь-кого, крім себе.</p>`
+        : `<h2>Переголосування</h2><p class="small">Раунд правди відкрив ще по одній рисі. Тепер голосуєте знову — за будь-кого, не лише за тих, хто мав порівну.</p>`)
       : v.decider === mi ? `<h2>Вирішуєте ви</h2><p class="small">Голоси розділились порівну між ${tiedNames}. Ви вже за дверима, тому ваш голос вирішальний: оберіть, хто з них залишиться ззовні разом із вами.</p>`
       : `<h2>Нічия</h2><p class="small">Голоси розділились порівну між ${tiedNames}. Вирішальне слово — за ${esc(nm(decider))}: ${decider.gender === "f" ? "вона" : "він"} уже за дверима.</p>`;
     // один список кандидатів: картка + кнопка голосу в тих, за кого можна голосувати
@@ -831,7 +833,7 @@ button.f.pickrow[aria-pressed="true"] { border-color: var(--amber); background: 
     const voters = kind === "d" ? [v.decider] : v.voters;
     const status = voters.map((i) => `<div class="vote-line"><span>${esc(v.players[i].name)}${i === mi ? " (ви)" : ""}</span><span class="small ${v.votes && v.votes[i] ? "" : "muted"}">${(kind !== "d" && v.votes && v.votes[i]) ? "голос віддано ✓" : "думає…"}</span></div>`).join("");
     $app.innerHTML = `${header(v)}${kind === "v" ? historyBanner(v) : ""}
-      <section class="panel amber fade-in"><div class="kicker">${PHASE_NAME[key] || "Голосування"}</div>${intro}</section>
+      <section class="panel amber fade-in"><div class="kicker">${PHASE_NAME[v.phase] || "Голосування"}</div>${intro}</section>
       ${iVote ? "" : `<div class="notice">${kind === "d" ? "Чекаємо на рішення " + esc(nm(decider)) + "." : "Ви за дверима й не голосуєте. Але якщо голоси розділяться порівну — вирішувати будете ви."}</div>`}
       <section class="panel"><div class="kicker">Голоси</div>${status}</section>
       <section class="stack-sm">${order.map((i) => list[i]).join("")}</section>
